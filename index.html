@@ -83,38 +83,45 @@
 
             <!-- باکس ثبت لاگ جدید -->
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 mb-5 shadow-lg shadow-black/20">
-                <div class="flex items-center justify-between mb-2">
-                    <label class="block text-xs font-semibold text-slate-300">ثبت واقعه یا گزارش روز (یک یا چند رفتار):</label>
+                <div class="flex items-center justify-between mb-2 gap-2 flex-wrap">
+                    <label class="block text-xs font-semibold text-slate-300">ثبت واقعه یا رفتارها برای این تاریخ:</label>
                     <label class="flex items-center gap-1.5 text-[11px] text-teal-400 cursor-pointer">
-                        <input type="checkbox" id="auto-split-checkbox" class="rounded bg-slate-800 border-slate-700 text-teal-500 focus:ring-0">
-                        <span>تفکیک خودکار چند رفتار</span>
+                        <input type="checkbox" id="auto-split-checkbox" checked class="rounded bg-slate-800 border-slate-700 text-teal-500 focus:ring-0">
+                        <span>تفکیک در صورت چندرفتاری بودن</span>
                     </label>
                 </div>
-                <textarea id="log-input" rows="4" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-teal-500 resize-none leading-relaxed" placeholder="می‌توانید یک رفتار کوتاه بنویسید یا کل وقایع امروز را در یک متن بلند (مثلاً ۲۰-۳۰ خط) وارد کنید..."></textarea>
+                <textarea id="log-input" rows="4" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-teal-500 resize-none leading-relaxed" placeholder="بنویسید یا دکمه ضبط صوتی را بزنید... (می‌توانید چند رفتار را با خط جدید یا علامت نقطه جدا کنید یا با یک متن بلند بنویسید)"></textarea>
                 
-                <div class="flex items-center justify-between mt-3 gap-2">
-                    <button id="mic-btn" onclick="toggleRecording()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-sm font-medium transition">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-rose-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <div class="flex items-center justify-between mt-3 gap-2 flex-wrap">
+                    <button id="mic-btn" onclick="toggleRecording()" class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-rose-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
                         </svg>
                         <span id="mic-text">ضبط صوتی</span>
                     </button>
 
-                    <button id="submit-log-btn" onclick="submitLog()" class="flex-1 bg-teal-600 hover:bg-teal-500 text-white py-2.5 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2">
+                    <button id="save-only-btn" onclick="saveLogOnly()" class="flex-1 bg-slate-700 hover:bg-slate-600 text-slate-100 py-2.5 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 border border-slate-600">
+                        <span>فقط ثبت (بدون تحلیل)</span>
+                    </button>
+
+                    <button id="submit-log-btn" onclick="submitAndAnalyzeLog()" class="flex-1 bg-teal-600 hover:bg-teal-500 text-white py-2.5 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
                         <span>ثبت و تحلیل</span>
                     </button>
                 </div>
                 <p id="mic-status" class="text-[11px] text-rose-400 mt-2 hidden"></p>
             </div>
 
-            <!-- باکس تحلیل جامع روز با توجه به گذشته -->
+            <!-- باکس تحلیل کل روز -->
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 mb-5">
-                <div class="flex items-center justify-between gap-2 mb-2">
-                    <h2 class="text-xs font-bold text-teal-400">تحلیل جامع امروز (با توجه به گذشته)</h2>
-                    <button onclick="generateDailySynthesis()" id="btn-daily-synthesis" class="bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] px-3 py-1.5 rounded-lg font-bold transition shrink-0">تولید تحلیل جامع</button>
+                <div class="flex items-center justify-between gap-2 mb-2 flex-wrap">
+                    <div>
+                        <h2 class="text-xs font-bold text-indigo-400">تحلیل کل روز (متمرکز بر همه لاگ‌های این تاریخ)</h2>
+                        <p class="text-[10px] text-slate-400 mt-0.5">تمامی لاگ‌های ثبت‌شده این روز را یکجا و متمرکز تحلیل می‌کند.</p>
+                    </div>
+                    <button onclick="generateDailySynthesis()" id="btn-daily-synthesis" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-3.5 py-2 rounded-xl font-bold transition shrink-0">تحلیل کل روز</button>
                 </div>
                 <div id="daily-synthesis-output" class="text-xs text-slate-300 leading-relaxed whitespace-pre-wrap bg-slate-950 rounded-xl p-3 border border-slate-800">
-                    هنوز تحلیل جامعی برای این تاریخ ثبت نشده است. با زدن دکمه بالا، هوش مصنوعی تمام رفتارهای امروز را در کنار هم و با مقایسه با الگوهای روزهای گذشته تحلیل می‌کند.
+                    هنوز تحلیلی برای کل این روز ثبت نشده است.
                 </div>
             </div>
 
@@ -204,7 +211,7 @@
             <div>
                 <label class="block text-xs font-bold text-slate-300 mb-1.5">کلید Google Gemini API</label>
                 <input type="password" id="api-key-input" dir="ltr" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-teal-500" placeholder="AQ... یا AIzaSy...">
-                <p class="text-[11px] text-slate-500 mt-1">متصل از طریق واسط اختصاصی Cloudflare Worker (بدون نیاز به فیلترشکن).</p>
+                <p class="text-[11px] text-slate-500 mt-1">متصل از طریق واسط اختصاصی Cloudflare Worker.</p>
             </div>
 
             <div>
@@ -623,6 +630,95 @@
 
         function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 
+        // ==================== تفکیک هوشمند متن (بدون نیاز به تحلیل) ====================
+        function splitByLinesOrFallback(text) {
+            return text
+                .split(/\n+/)
+                .map(s => s.replace(/^[-•*\d.)\s]+/, '').trim())
+                .filter(s => s.length > 0);
+        }
+
+        async function splitOnlyWithAI(fullText) {
+            const systemPrompt = `وظیفه تو فقط تفکیک یک متن روزانه فارسی به وقایع/رفتارهای مجزا است.
+هیچ تحلیلی ننویس. فقط اگر متن بیش از یک رفتار یا واقعه دارد، هر کدام را دقیقاً با زبان خود کاربر جدا کن.
+خروجی را فقط به صورت یک آرایه JSON از رشته‌ها برگردان:
+["واقعه اول", "واقعه دوم"]`;
+            const raw = await callGemini(`متن:\n"${fullText}"`, systemPrompt);
+            const arr = extractJsonSafe(raw);
+            if (Array.isArray(arr) && arr.length > 0) {
+                return arr.map(s => String(s).trim()).filter(Boolean);
+            }
+            throw new Error('خروجی تفکیک معتبر نبود.');
+        }
+
+        // ==================== دکمه «فقط ثبت (بدون تحلیل)» ====================
+        async function saveLogOnly() {
+            stopRecording();
+            const input = document.getElementById('log-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const autoSplit = document.getElementById('auto-split-checkbox').checked;
+            const btn = document.getElementById('save-only-btn');
+            const originalText = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<span>در حال ثبت...</span>';
+
+            const baseTime = getCurrentTimeStr();
+            const nowTs = Date.now();
+            let items = [text];
+
+            if (autoSplit) {
+                const lineItems = splitByLinesOrFallback(text);
+                if (settings.apiKey && text.length > 40) {
+                    try {
+                        items = await splitOnlyWithAI(text);
+                    } catch (e) {
+                        items = lineItems.length > 1 ? lineItems : [text];
+                    }
+                } else if (lineItems.length > 1) {
+                    items = lineItems;
+                }
+            }
+
+            items.forEach((it, idx) => {
+                logs.push({
+                    id: String(nowTs + idx),
+                    date: currentDateStr,
+                    time: baseTime,
+                    text: it,
+                    analysis: null
+                });
+            });
+
+            saveLogs();
+            input.value = '';
+            renderLogs();
+            renderStats();
+            btn.disabled = false;
+            btn.innerHTML = originalText;
+        }
+
+        // ==================== تحلیل یک لاگ مشخص با دکمه روی کارت ====================
+        async function analyzeSingleLog(id) {
+            if (!settings.apiKey) { openSettingsModal(); return; }
+            const log = logs.find(l => l.id === id);
+            if (!log) return;
+
+            const btn = document.getElementById(`analyze-btn-${id}`);
+            if (btn) { btn.disabled = true; btn.textContent = 'در حال تحلیل...'; }
+
+            try {
+                log.analysis = await analyzeTextWithAI(log.text);
+                saveLogs();
+                renderLogs();
+                renderStats();
+            } catch (err) {
+                alert('خطا در تحلیل این لاگ:\n' + err.message);
+                if (btn) { btn.disabled = false; btn.textContent = 'تحلیل'; }
+            }
+        }
+
         async function analyzeTextWithAI(text) {
             const systemPrompt = `تو یک روانشناس رفتاری مسلط به مدل ABC (CBT) و رویکرد ACT هستی.
 وظیفه تو تحلیل دقیق، رک، بدون تعارف و علمی یک لاگ رفتاری به زبان فارسی است.
@@ -647,7 +743,6 @@
             return parsed;
         }
 
-        // ==================== تفکیک هوشمند چند رفتار از یک متن بلند ====================
         async function splitAndAnalyzeMultiLog(fullText) {
             const systemPrompt = `تو یک روانشناس رفتاری مسلط به مدل ABC (CBT) و رویکرد ACT هستی.
 کاربر یک متن بلند شامل یک یا چند واقعه/رفتار روزانه خود را نوشته است.
@@ -685,7 +780,59 @@
             });
         }
 
-        // ==================== تحلیل جامع روز با توجه به گذشته ====================
+        // ==================== دکمه «ثبت و تحلیل» ====================
+        async function submitAndAnalyzeLog() {
+            stopRecording();
+            const input = document.getElementById('log-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const autoSplit = document.getElementById('auto-split-checkbox').checked;
+            const btn = document.getElementById('submit-log-btn');
+            const originalText = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<span>در حال تحلیل...</span>';
+
+            const baseTime = getCurrentTimeStr();
+            const nowTs = Date.now();
+
+            if (autoSplit && settings.apiKey && text.length > 40) {
+                try {
+                    const items = await splitAndAnalyzeMultiLog(text);
+                    items.forEach((it, idx) => {
+                        logs.push({
+                            id: String(nowTs + idx),
+                            date: currentDateStr,
+                            time: baseTime,
+                            text: it.text,
+                            analysis: it.analysis
+                        });
+                    });
+                } catch (err) {
+                    alert('خطا در تفکیک و تحلیل هوشمند؛ متن به صورت لاگ ساده ذخیره شد:\n' + err.message);
+                    logs.push({ id: String(nowTs), date: currentDateStr, time: baseTime, text, analysis: null });
+                }
+            } else {
+                const newLog = { id: String(nowTs), date: currentDateStr, time: baseTime, text, analysis: null };
+                if (settings.apiKey) {
+                    try {
+                        newLog.analysis = await analyzeTextWithAI(text);
+                    } catch (err) {
+                        alert('خطا در تحلیل هوش مصنوعی:\n' + err.message);
+                    }
+                }
+                logs.push(newLog);
+            }
+
+            saveLogs();
+            input.value = '';
+            renderLogs();
+            renderStats();
+            btn.disabled = false;
+            btn.innerHTML = originalText;
+        }
+
+        // ==================== تحلیل کل روز (متمرکز بر همه لاگ‌های آن تاریخ) ====================
         function renderDailySynthesis() {
             const out = document.getElementById('daily-synthesis-output');
             const text = dailySyntheses[currentDateStr];
@@ -694,7 +841,7 @@
                 out.classList.remove('text-slate-400');
                 out.classList.add('text-slate-200');
             } else {
-                out.textContent = 'هنوز تحلیل جامعی برای این تاریخ ثبت نشده است. با زدن دکمه بالا، هوش مصنوعی تمام رفتارهای امروز را در کنار هم و با مقایسه با الگوهای روزهای گذشته تحلیل می‌کند.';
+                out.textContent = 'هنوز تحلیلی برای کل این روز ثبت نشده است.';
                 out.classList.add('text-slate-400');
                 out.classList.remove('text-slate-200');
             }
@@ -702,7 +849,9 @@
 
         async function generateDailySynthesis() {
             if (!settings.apiKey) { openSettingsModal(); return; }
-            const todayLogs = logs.filter(l => l.date === currentDateStr);
+            const todayLogs = logs
+                .filter(l => l.date === currentDateStr)
+                .sort((a, b) => (a.time > b.time ? 1 : -1));
             if (todayLogs.length === 0) {
                 alert('ابتدا حداقل یک لاگ برای این تاریخ ثبت کنید.');
                 return;
@@ -711,29 +860,23 @@
             const btn = document.getElementById('btn-daily-synthesis');
             const out = document.getElementById('daily-synthesis-output');
             btn.disabled = true;
-            btn.textContent = 'در حال تحلیل...';
-            out.textContent = 'در حال بررسی ارتباط بین رفتارهای امروز و مقایسه با گذشته...';
-
-            const pastLogs = logs
-                .filter(l => l.date < currentDateStr)
-                .sort((a, b) => (a.date < b.date ? 1 : -1))
-                .slice(0, 20)
-                .map(l => `[${formatJalali(l.date)}] (${l.analysis?.direction || 'نامشخص'}): ${l.text}${l.analysis?.insight ? ' -> تحلیل قبلی: ' + l.analysis.insight : ''}`)
-                .join('\n');
+            btn.textContent = 'در حال تحلیل کل روز...';
+            out.textContent = `در حال تحلیل متمرکز ${todayLogs.length} لاگ ثبت‌شده در تاریخ ${formatJalali(currentDateStr)}...`;
 
             const todayText = todayLogs
-                .sort((a, b) => (a.time > b.time ? 1 : -1))
-                .map(l => `[${l.time}] (${l.analysis?.direction || 'نامشخص'}): ${l.text}`)
+                .map((l, idx) => `${idx + 1}. [${l.time}] ${l.text}${l.analysis?.insight ? ' (تحلیل فردی: ' + l.analysis.insight + ')' : ''}`)
                 .join('\n');
 
-            const systemPrompt = `تو یک روانشناس رفتاری و تحلیلگر ارشد مسلط به ABC (CBT) و ACT هستی.
-لحنت کاملاً رک، تحلیلی، دقیق، بدون تعارف و بدون هیچ‌گونه شعار انگیزشی است. هیچ نمره عددی نده.
-وظیفه تو:
-1. ارتباط و زنجیره علت و معلول بین رفتارهای امروز کاربر را نشان بده (چطور یک رفتار روی رفتار بعدی اثر گذاشته).
-2. اگر کاربر الگویی مشابه روزهای گذشته داشته (چه مثبت و چه اجتنابی)، صریح به آن اشاره کن و مقایسه کن.
-3. در پایان، یک جمع‌بندی شفاف از نقطه قوت اصلی امروز و یک نکته قابل توجه برای فردا بنویس.`;
+            const systemPrompt = `تو یک روانشناس رفتاری مسلط به مدل ABC (CBT) و رویکرد ACT هستی.
+وظیفه تو تحلیل جامع، متمرکز و یکپارچه کل رفتارهای امروز کاربر (تاریخ ${formatJalali(currentDateStr)}) است.
+لحنت کاملاً رک، تحلیلی، دقیق، بدون تعارف و بدون شعار انگیزشی است. هیچ نمره عددی نده.
+ساختار پاسخ:
+1. تصویر کلی روز و زنجیره ارتباط بین رفتارهای ثبت‌شده (چطور وقایع روی هم اثر گذاشته‌اند).
+2. مهم‌ترین نقاط قوت رفتاری امروز (حرکت به سمت ارزش‌ها) با استناد به خود لاگ‌ها.
+3. مهم‌ترین نقاط قابل بهبود یا اجتناب‌های رفتاری امروز و محرک‌های آن.
+4. یک یا دو پیشنهاد عملی، کوچک و مشخص برای فردا.`;
 
-            const prompt = `لاگ‌ها و تحلیل‌های روزهای گذشته:\n${pastLogs || 'هنوز سابقه‌ای از روزهای قبل ثبت نشده'}\n\nتمام لاگ‌های امروز (${formatJalali(currentDateStr)}):\n${todayText}\n\nتحلیل جامع و پیوسته امروز را بنویس.`;
+            const prompt = `تعداد کل لاگ‌های امروز (${formatJalali(currentDateStr)}): ${todayLogs.length}\n\nلیست کامل لاگ‌های امروز:\n${todayText}\n\nتحلیل متمرکز و کامل کل امروز را بنویس.`;
 
             try {
                 const res = await callGemini(prompt, systemPrompt);
@@ -741,10 +884,10 @@
                 saveSyntheses();
                 renderDailySynthesis();
             } catch (e) {
-                out.textContent = 'خطا در تولید تحلیل جامع:\n' + e.message;
+                out.textContent = 'خطا در تحلیل کل روز:\n' + e.message;
             }
             btn.disabled = false;
-            btn.textContent = 'تولید تحلیل جامع';
+            btn.textContent = 'تحلیل کل روز';
         }
 
         // ==================== تست اتصال مستقیم ====================
@@ -794,58 +937,6 @@
             resBox.classList.remove('hidden');
             btn.disabled = false;
             btn.textContent = 'تست اتصال';
-        }
-
-        // ==================== ثبت و نمایش لاگ‌ها ====================
-        async function submitLog() {
-            stopRecording();
-            const input = document.getElementById('log-input');
-            const text = input.value.trim();
-            if (!text) return;
-
-            const autoSplit = document.getElementById('auto-split-checkbox').checked;
-            const btn = document.getElementById('submit-log-btn');
-            const originalText = btn.innerHTML;
-            btn.disabled = true;
-            btn.innerHTML = autoSplit ? '<span>در حال تفکیک و تحلیل...</span>' : '<span>در حال ثبت و تحلیل...</span>';
-
-            const baseTime = getCurrentTimeStr();
-            const nowTs = Date.now();
-
-            if (autoSplit && settings.apiKey) {
-                try {
-                    const items = await splitAndAnalyzeMultiLog(text);
-                    items.forEach((it, idx) => {
-                        logs.push({
-                            id: String(nowTs + idx),
-                            date: currentDateStr,
-                            time: baseTime,
-                            text: it.text,
-                            analysis: it.analysis
-                        });
-                    });
-                } catch (err) {
-                    alert('خطا در تفکیک هوشمند؛ متن به صورت یک لاگ واحد ذخیره می‌شود:\n' + err.message);
-                    logs.push({ id: String(nowTs), date: currentDateStr, time: baseTime, text, analysis: null });
-                }
-            } else {
-                const newLog = { id: String(nowTs), date: currentDateStr, time: baseTime, text, analysis: null };
-                if (settings.apiKey) {
-                    try {
-                        newLog.analysis = await analyzeTextWithAI(text);
-                    } catch (err) {
-                        alert('خطا در تحلیل هوش مصنوعی:\n' + err.message);
-                    }
-                }
-                logs.push(newLog);
-            }
-
-            saveLogs();
-            input.value = '';
-            renderLogs();
-            renderStats();
-            btn.disabled = false;
-            btn.innerHTML = originalText;
         }
 
         async function analyzeAllUnanalyzed() {
@@ -899,6 +990,7 @@
                             ${a ? getDirectionBadge(a.direction) : `<span class="text-[11px] bg-amber-950 text-amber-300 border border-amber-800 px-2.5 py-0.5 rounded-full">تحلیل نشده</span>`}
                         </div>
                         <div class="flex items-center gap-1 shrink-0">
+                            ${!a ? `<button id="analyze-btn-${log.id}" onclick="analyzeSingleLog('${log.id}')" class="text-xs bg-teal-950 text-teal-300 hover:bg-teal-900 border border-teal-700 px-2.5 py-1 rounded-lg font-bold transition">تحلیل</button>` : ''}
                             <button onclick="openEditModal('${log.id}')" class="text-xs text-slate-400 hover:text-teal-400 px-2 py-1 rounded-lg hover:bg-slate-800">ویرایش</button>
                             <button onclick="deleteLog('${log.id}')" class="text-xs text-slate-500 hover:text-rose-400 px-2 py-1 rounded-lg hover:bg-rose-950/50">حذف</button>
                         </div>
