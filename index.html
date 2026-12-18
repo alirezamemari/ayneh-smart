@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>آینه هوشمند | دفترچه وقایع و مربی شخصی</title>
+  <meta name="theme-color" content="#4f46e5">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Vazirmatn', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Vazirmatn', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      50% { transform: scale(1.15); opacity: 0.3; }
+      100% { transform: scale(0.95); opacity: 0.8; }
+    }
+    .recording-ring {
+      animation: pulse-ring 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    .tab-fade {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 pb-24 select-none">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-2xl shadow-xl text-sm font-medium bg-slate-900 text-white dark:bg-white dark:text-slate-900 transition-all"></div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 py-3">
+    <div class="max-w-lg mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white shadow-md shadow-indigo-500/20">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-bold text-base leading-tight">آینه هوشمند</h1>
+          <p id="headerDate" class="text-xs text-slate-500 dark:text-slate-400">در حال بارگذاری تاریخ...</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="themeToggle" onclick="toggleTheme()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="تغییر تم">
+          <svg id="iconSun" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg id="iconMoon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+        <button onclick="openSettingsModal()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="تنظیمات و پشتیبان">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-lg mx-auto px-4 pt-4 space-y-4">
+
+    <!-- ==================== TAB 1: امروز (ثبت لاگ) ==================== -->
+    <section id="tab-today" class="tab-content tab-fade space-y-4">
+      <!-- Voice & Text Input Card -->
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-sm border border-slate-200 dark:border-slate-800 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-slate-700 dark:text-slate-200">گزارش لحظه‌ای اتفاقات</h2>
+          <span id="apiStatusBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">موتور داخلی</span>
+        </div>
+
+        <textarea id="logInput" rows="3" placeholder="مثلاً: نماز صبحم قضا شد، الکی نتونستم شکمم رو کنترل کنم و رفتم کله‌پاچه خوردم..." class="w-full rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none select-text"></textarea>
+
+        <div class="flex items-center gap-2.5">
+          <button id="micBtn" onclick="toggleSpeech()" class="relative flex-1 flex items-center justify-center gap-2 py-3 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-semibold text-sm border border-indigo-200 dark:border-indigo-800 active:scale-95 transition">
+            <span id="micRing" class="hidden absolute inset-0 rounded-2xl bg-rose-500/20 recording-ring"></span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z"/></svg>
+            <span id="micLabel">ضبط صوتی</span>
+          </button>
+
+          <button id="saveLogBtn" onclick="addLog()" class="flex-1 flex items-center justify-center gap-2 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md shadow-indigo-500/25 active:scale-95 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+            <span>ثبت و تحلیل</span>
+          </button>
+        </div>
+
+        <p id="speechHint" class="hidden text-xs text-rose-500 font-medium text-center">در حال گوش دادن... صحبت کنید (برای توقف دوباره بزنید)</p>
+      </div>
+
+      <!-- Today Summary Mini Bar -->
+      <div class="flex items-center justify-between px-1">
+        <h3 class="font-bold text-sm text-slate-700 dark:text-slate-300">لاگ‌های امروز <span id="todayCountBadge" class="text-xs font-normal text-slate-500 mr-1">(۰ مورد)</span></h3>
+        <button onclick="seedSampleData()" class="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline">پر کردن داده نمونه</button>
+      </div>
+
+      <!-- Logs List -->
+      <div id="todayLogsList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ==================== TAB 2: تحلیل روزانه ==================== -->
+    <section id="tab-analysis" class="tab-content tab-fade hidden space-y-4">
+      <!-- Score & Comparison Hero Card -->
+      <div class="bg-gradient-to-br from-indigo-600 to-violet-700 rounded-3xl p-5 text-white shadow-lg shadow-indigo-500/20">
+        <div class="flex items-start justify-between">
+          <div>
+            <p class="text-indigo-100 text-xs font-medium">امتیاز کلی امروز</p>
+            <div class="flex items-baseline gap-1.5 mt-1">
+              <span id="todayScoreVal" class="text-4xl font-extrabold">۵.۰</span>
+              <span class="text-indigo-200 text-sm">از ۱۰</span>
+            </div>
+          </div>
+          <div id="scoreDiffBadge" class="px-3 py-1.5 rounded-2xl bg-white/15 backdrop-blur text-xs font-semibold">
+            مقایسه با دیروز
+          </div>
+        </div>
+        <p id="scoreDiffReason" class="mt-3 text-xs leading-relaxed text-indigo-100 bg-white/10 rounded-2xl p-3">
+          برای دریافت مقایسه دقیق، حداقل چند لاگ برای امروز و دیروز ثبت کنید یا داده نمونه را بزنید.
+        </p>
+      </div>
+
+      <!-- Decision Ratio Card -->
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-sm border border-slate-200 dark:border-slate-800 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-sm">نسبت تصمیم‌های آگاهانه به تکانشی</h3>
+          <span id="ratioPercentText" class="text-xs font-bold text-indigo-600 dark:text-indigo-400">۵۰٪ آگاهانه</span>
+        </div>
+        <div class="w-full h-4 rounded-full bg-rose-100 dark:bg-rose-950 overflow-hidden flex">
+          <div id="consciousBar" class="h-full bg-emerald-500 transition-all duration-500" style="width: 50%"></div>
+          <div id="impulsiveBar" class="h-full bg-rose-500 transition-all duration-500" style="width: 50%"></div>
+        </div>
+        <div class="flex justify-between text-xs text-slate-500 dark:text-slate-400">
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>آگاهانه: <b id="consciousCount" class="text-slate-700 dark:text-slate-200">۰</b></span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>تکانشی: <b id="impulsiveCount" class="text-slate-700 dark:text-slate-200">۰</b></span>
+        </div>
+      </div>
+
+      <!-- Highlights & Lowlights -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="bg-emerald-50/70 dark:bg-emerald-950/30 rounded-3xl p-4 border border-emerald-200/70 dark:border-emerald-900 space-y-2">
+          <h3 class="font-bold text-sm text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
+            <span>✅</span> نقاط قوت امروز
+          </h3>
+          <ul id="highlightsList" class="text-xs space-y-1.5 text-emerald-900 dark:text-emerald-200"></ul>
+        </div>
+        <div class="bg-rose-50/70 dark:bg-rose-950/30 rounded-3xl p-4 border border-rose-200/70 dark:border-rose-900 space-y-2">
+          <h3 class="font-bold text-sm text-rose-800 dark:text-rose-300 flex items-center gap-1.5">
+            <span>⚠️</span> نقاط ضعف و لغزش‌ها
+          </h3>
+          <ul id="lowlightsList" class="text-xs space-y-1.5 text-rose-900 dark:text-rose-200"></ul>
+        </div>
+      </div>
+
+      <!-- Micro Actions for Tomorrow -->
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-sm border border-slate-200 dark:border-slate-800 space-y-3">
+        <h3 class="font-bold text-sm flex items-center gap-1.5"><span>🎯</span> پیشنهادهای کوچک برای فردا</h3>
+        <div id="microActionsList" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: الگوها و تعادل زندگی ==================== -->
+    <section id="tab-patterns" class="tab-content tab-fade hidden space-y-4">
+      <!-- 7-Day Trend Chart -->
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-sm border border-slate-200 dark:border-slate-800 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-sm">روند نمره ۷ روز اخیر</h3>
+          <span class="text-[11px] text-slate-400">از ۱۰</span>
+        </div>
+        <div id="trendChart" class="flex items-end justify-between gap-2 h-40 pt-6 pb-2 px-1"></div>
+      </div>
+
+      <!-- Life Balance Dimensions -->
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-sm border border-slate-200 dark:border-slate-800 space-y-3">
+        <h3 class="font-bold text-sm">تعادل ابعاد زندگی (Life Balance)</h3>
+        <div id="lifeBalanceBars" class="space-y-3"></div>
+      </div>
+
+      <!-- Hidden Triggers & Domino Effects -->
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-sm border border-slate-200 dark:border-slate-800 space-y-3">
+        <h3 class="font-bold text-sm flex items-center gap-1.5"><span>🔍</span> کشف الگوهای پنهان و زنجیره علت و معلول</h3>
+        <div id="triggersList" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: مربی هوشمند (چت) ==================== -->
+    <section id="tab-coach" class="tab-content tab-fade hidden flex flex-col h-[calc(100vh-170px)]">
+      <div id="chatMessages" class="flex-1 overflow-y-auto no-scrollbar space-y-3 pb-3">
+        <div class="flex justify-start">
+          <div class="max-w-[85%] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl rounded-tr-md p-3.5 text-sm shadow-sm leading-relaxed">
+            سلام! من مربی هوشمند تو هستم. درباره لاگ‌هایی که ثبت کردی هر سوالی داری بپرس؛ مثلاً:
+            <div class="flex flex-wrap gap-1.5 mt-2.5">
+              <button onclick="askQuickQuestion('این هفته چند بار نماز صبحم قضا شد؟')" class="text-[11px] bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 px-2.5 py-1 rounded-full">نماز صبحم چطور بود؟</button>
+              <button onclick="askQuickQuestion('وضعیت کنترل هزینه‌هام چطوره؟')" class="text-[11px] bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 px-2.5 py-1 rounded-full">کنترل هزینه‌ها؟</button>
+              <button onclick="askQuickQuestion('بهترین روزم کی بوده؟')" class="text-[11px] bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 px-2.5 py-1 rounded-full">بهترین روزم؟</button>
+              <button onclick="askQuickQuestion('نقطه ضعف اصلیم چیه؟')" class="text-[11px] bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 px-2.5 py-1 rounded-full">نقطه ضعف اصلیم؟</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-2 flex items-center gap-2">
+        <input id="chatInput" type="text" onkeydown="if(event.key==='Enter') sendChat()" placeholder="سوال خودت را درباره لاگ‌ها بپرس..." class="flex-1 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 select-text">
+        <button onclick="sendChat()" class="p-3 rounded-2xl bg-indigo-600 text-white shadow-md shadow-indigo-500/20 active:scale-95 transition">
+          <svg class="w-5 h-5 rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"/></svg>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation Bar -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-2 py-2">
+    <div class="max-w-lg mx-auto grid grid-cols-4 gap-1">
+      <button onclick="switchTab('today')" data-tab="today" class="nav-btn flex flex-col items-center gap-1 py-1.5 rounded-2xl text-indigo-600 dark:text-indigo-400 bg-indigo-50/70 dark:bg-indigo-950/50 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span class="text-[11px] font-semibold">امروز</span>
+      </button>
+      <button onclick="switchTab('analysis')" data-tab="analysis" class="nav-btn flex flex-col items-center gap-1 py-1.5 rounded-2xl text-slate-500 dark:text-slate-400 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>
+        <span class="text-[11px] font-semibold">تحلیل</span>
+      </button>
+      <button onclick="switchTab('patterns')" data-tab="patterns" class="nav-btn flex flex-col items-center gap-1 py-1.5 rounded-2xl text-slate-500 dark:text-slate-400 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941"/></svg>
+        <span class="text-[11px] font-semibold">الگوها</span>
+      </button>
+      <button onclick="switchTab('coach')" data-tab="coach" class="nav-btn flex flex-col items-center gap-1 py-1.5 rounded-2xl text-slate-500 dark:text-slate-400 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z"/></svg>
+        <span class="text-[11px] font-semibold">مربی هوشمند</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h2 class="font-bold text-base">تنظیمات و پشتیبان‌گیری</h2>
+        <button onclick="closeSettingsModal()" class="p-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500">✕</button>
+      </div>
+
+      <div class="space-y-2">
+        <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">کلید Gemini API (اختیاری - برای تحلیل عمیق‌تر)</label>
+        <input id="geminiKeyInput" type="password" placeholder="AIzaSy..." class="w-full rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm select-text" dir="ltr">
+        <button onclick="saveApiKey()" class="w-full py-2.5 rounded-2xl bg-indigo-600 text-white text-sm font-semibold">ذخیره کلید</button>
+        <p class="text-[11px] text-slate-500">در صورت خالی بودن، از موتور هوشمند داخلی فارسی استفاده می‌شود.</p>
+      </div>
+
+      <hr class="border-slate-200 dark:border-slate-800">
+
+      <div class="space-y-2">
+        <h3 class="text-xs font-semibold text-slate-600 dark:text-slate-300">مدیریت داده‌ها (حافظه محلی مرورگر)</h3>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="exportBackup()" class="py-2.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-xs font-semibold">⬇️ دانلود پشتیبان JSON</button>
+          <label class="py-2.5 rounded-2xl bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-xs font-semibold text-center cursor-pointer">
+            ⬆️ بازیابی فایل
+            <input type="file" accept=".json" onchange="importBackup(event)" class="hidden">
+          </label>
+        </div>
+        <button onclick="clearAllData()" class="w-full py-2.5 rounded-2xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 text-xs font-semibold mt-1">پاک کردن تمام لاگ‌ها</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== STATE & STORAGE ====================
+    const STORAGE_KEY = 'smart_mirror_logs_v1';
+    const SETTINGS_KEY = 'smart_mirror_settings_v1';
+    let logs = [];
+    let settings = { apiKey: '', theme: 'light' };
+    let recognition = null;
+    let isRecording = false;
+
+    const CATEGORIES = [
+      'معنویت و انضباط',
+      'مالی و مصرف',
+      'سلامت و کنترل نفس',
+      'کار و رشد',
+      'روابط و احساس'
+    ];
+
+    function initApp() {
+      // Load settings
+      try {
+        const s = localStorage.getItem(SETTINGS_KEY);
+        if (s) settings = { ...settings, ...JSON.parse(s) };
+      } catch (e) {}
+
+      if (settings.theme === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+      document.getElementById('geminiKeyInput').value = settings.apiKey || '';
+      updateApiBadge();
+
+      // Load logs
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) logs = JSON.parse(saved);
+      } catch (e) { logs = []; }
+
+      // Set Jalali Header Date
+      const now = new Date();
+      const fmt = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      document.getElementById('headerDate').textContent = fmt.format(now);
+
+      renderAll();
+    }
+
+    function saveLogs() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+    }
+
+    function getDateKey(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function toJalaliShort(dateKey) {
+      const [y, m, d] = dateKey.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return new Intl.DateTimeFormat('fa-IR-u-ca-persian', { weekday: 'short', day: 'numeric', month: 'short' }).format(dt);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2800);
+    }
+
+    // ==================== LOCAL SMART ANALYZER ====================
+    function analyzeTextLocally(text) {
+      const t = text.toLowerCase();
+      let category = 'روابط و احساس';
+      let emotion = 'خنثی';
+      let decision = 'آگاهانه';
+      let sentiment = 'خنثی';
+      let impact = 0;
+
+      // Category detection
+      if (/نماز|قضا|سحر|بیدار|قرآن|ذکر|دعا|مسجد|خواب|دیروقت/.test(t)) category = 'معنویت و انضباط';
+      else if (/اسنپ|اتوبوس|مترو|پول|خرج|هزینه|خرید|قسط|صرفه‌جویی|پس‌انداز|گران/.test(t)) category = 'مالی و مصرف';
+      else if (/کله|شکم|غذا|فست‌فود|شیرینی|رژیم|ورزش|پیاده‌روی|باشگاه|خوراکی|اشتها|سیگار/.test(t)) category = 'سلامت و کنترل نفس';
+      else if (/کار|پروژه|جلسه|مطالعه|کتاب|آموزش|تمرکز|کد|سرکار|برنامه/.test(t)) category = 'کار و رشد';
+
+      // Sentiment & Impact & Decision detection
+      const negativeWords = /قضا|نتونستم|الکی|بی‌حوصله|عذاب|پشیمون|بد|لغزش|هوس|تنبلی|دیر|زیاد خرج|فراموش|عصبانی|استرس/;
+      const positiveWords = /دقت داشتم|صرفه‌جویی|اتوبوس|مترو|اول وقت|به موقع|موفق|عالی|ورزش|کتاب|مطالعه|کنترل کردم|شکر|آرامش|تمرکز/;
+
+      const hasNeg = negativeWords.test(t);
+      const hasPos = positiveWords.test(t);
+
+      if (hasNeg && !hasPos) {
+        sentiment = 'منفی';
+        decision = 'تکانشی';
+        emotion = /پشیمون|عذاب|الکی|نتونستم/.test(t) ? 'پشیمانی' : 'نیاز به توجه';
+        impact = /قضا|نتونستم|الکی/.test(t) ? -2 : -1;
+      } else if (hasPos && !hasNeg) {
+        sentiment = 'مثبت';
+        decision = 'آگاهانه';
+        emotion = /عالی|موفق|آرامش|شکر/.test(t) ? 'رضایت' : 'انگیزه';
+        impact = /اول وقت|دقت داشتم|صرفه‌جویی|ورزش/.test(t) ? 2 : 1;
+      } else if (hasPos && hasNeg) {
+        sentiment = 'خنثی';
+        decision = 'آگاهانه';
+        emotion = 'متعادل';
+        impact = 0;
+      }
+
+      return { category, emotion, decision, sentiment, impact };
+    }
+
+    async function analyzeWithGeminiIfAvailable(text) {
+      if (!settings.apiKey) return analyzeTextLocally(text);
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${settings.apiKey}`;
+      const prompt = `متن لاگ روزانه فارسی کاربر را تحلیل کن و فقط یک شیء JSON با این کلیدها برگردان:
+category (یکی از: معنویت و انضباط، مالی و مصرف، سلامت و کنترل نفس، کار و رشد، روابط و احساس)
+emotion (یکی از: رضایت، پشیمانی، خنثی، انگیزه)
+decision (یکی از: آگاهانه، تکانشی)
+sentiment (یکی از: مثبت، منفی، خنثی)
+impact (عدد صحیح بین -2 تا 2)
+متن: "${text}"`;
+
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: 'application/json' }
+          })
+        });
+        const data = await res.json();
+        const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            category: parsed.category || 'روابط و احساس',
+            emotion: parsed.emotion || 'خنثی',
+            decision: parsed.decision || 'آگاهانه',
+            sentiment: parsed.sentiment || 'خنثی',
+            impact: Math.max(-2, Math.min(2, Number(parsed.impact) || 0))
+          };
+        }
+      } catch (e) {
+        console.warn('Gemini fallback to local:', e);
+      }
+      return analyzeTextLocally(text);
+    }
+
+    // ==================== ADD / DELETE LOGS ====================
+    async function addLog() {
+      const input = document.getElementById('logInput');
+      const text = input.value.trim();
+      if (!text) return showToast('لطفاً ابتدا گزارشی بنویسید یا ضبط کنید.');
+
+      const btn = document.getElementById('saveLogBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span>در حال تحلیل...</span>';
+
+      const analysis = await analyzeWithGeminiIfAvailable(text);
+      const now = new Date();
+      const newLog = {
+        id: Date.now(),
+        dateKey: getDateKey(now),
+        time: now.toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' }),
+        hour: now.getHours(),
+        text,
+        ...analysis
+      };
+
+      logs.unshift(newLog);
+      saveLogs();
+      input.value = '';
+      btn.disabled = false;
+      btn.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg><span>ثبت و تحلیل</span>`;
+
+      renderAll();
+      showToast('لاگ با موفقیت ثبت و تحلیل شد ✨');
+    }
+
+    function deleteLog(id) {
+      logs = logs.filter(l => l.id !== id);
+      saveLogs();
+      renderAll();
+      showToast('لاگ حذف شد.');
+    }
+
+    // ==================== SPEECH TO TEXT (fa-IR) ====================
+    function toggleSpeech() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        return showToast('مرورگر شما از تبدیل گفتار به متن پشتیبانی نمی‌کند (از Chrome استفاده کنید).');
+      }
+      if (isRecording) {
+        recognition && recognition.stop();
+        return;
+      }
+      recognition = new SpeechRecognition();
+      recognition.lang = 'fa-IR';
+      recognition.interimResults = true;
+      recognition.continuous = false;
+
+      const input = document.getElementById('logInput');
+      const initialText = input.value;
+
+      recognition.onstart = () => {
+        isRecording = true;
+        document.getElementById('micRing').classList.remove('hidden');
+        document.getElementById('micLabel').textContent = 'در حال ضبط...';
+        document.getElementById('speechHint').classList.remove('hidden');
+      };
+
+      recognition.onresult = (e) => {
+        let transcript = '';
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          transcript += e.results[i][0].transcript;
+        }
+        input.value = (initialText ? initialText + ' ' : '') + transcript;
+      };
+
+      recognition.onerror = () => stopSpeechUI();
+      recognition.onend = () => stopSpeechUI();
+      recognition.start();
+    }
+
+    function stopSpeechUI() {
+      isRecording = false;
+      document.getElementById('micRing').classList.add('hidden');
+      document.getElementById('micLabel').textContent = 'ضبط صوتی';
+      document.getElementById('speechHint').classList.add('hidden');
+    }
+
+    // ==================== SCORE CALCULATION ====================
+    function calcDayScore(dateKey) {
+      const dayLogs = logs.filter(l => l.dateKey === dateKey);
+      if (dayLogs.length === 0) return null;
+      const sumImpact = dayLogs.reduce((acc, l) => acc + (Number(l.impact) || 0), 0);
+      const raw = 5 + (sumImpact / Math.max(1, Math.sqrt(dayLogs.length))) * 1.4;
+      return Math.max(1, Math.min(10, Math.round(raw * 10) / 10));
+    }
+
+    function getOffsetDateKey(daysAgo) {
+      const d = new Date();
+      d.setDate(d.getDate() - daysAgo);
+      return getDateKey(d);
+    }
+
+    // ==================== RENDER FUNCTIONS ====================
+    function renderAll() {
+      renderTodayLogs();
+      renderAnalysis();
+      renderPatterns();
+    }
+
+    function renderTodayLogs() {
+      const todayKey = getDateKey();
+      const todayLogs = logs.filter(l => l.dateKey === todayKey);
+      document.getElementById('todayCountBadge').textContent = `(${todayLogs.length.toLocaleString('fa-IR')} مورد)`;
+
+      const container = document.getElementById('todayLogsList');
+      if (todayLogs.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-10 bg-white dark:bg-slate-900 rounded-3xl border border-dashed border-slate-300 dark:border-slate-700 text-slate-400 text-sm">
+            هنوز لاگی برای امروز ثبت نکرده‌ای.<br>
+            <span class="text-xs">میتونی یک گزارش صوتی ثبت کنی یا دکمه «پر کردن داده نمونه» را بزنی.</span>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = todayLogs.map(log => {
+        const badgeColor = log.impact > 0
+          ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
+          : log.impact < 0
+            ? 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300'
+            : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300';
+
+        const impactLabel = log.impact > 0 ? `+${log.impact}` : `${log.impact}`;
+        return `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 shadow-sm border border-slate-200 dark:border-slate-800 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <p class="text-sm leading-relaxed text-slate-800 dark:text-slate-100">${escapeHtml(log.text)}</p>
+              <button onclick="deleteLog(${log.id})" class="text-slate-400 hover:text-rose-500 p-1 text-xs shrink-0" title="حذف">✕</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+              <span class="px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-medium">${log.category}</span>
+              <span class="px-2 py-0.5 rounded-full ${badgeColor} font-bold">${log.decision} (${impactLabel})</span>
+              <span class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">${log.emotion}</span>
+              <span class="mr-auto text-slate-400">${log.time}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAnalysis() {
+      const todayKey = getDateKey();
+      const yestKey = getOffsetDateKey(1);
+      const todayLogs = logs.filter(l => l.dateKey === todayKey);
+
+      const todayScore = calcDayScore(todayKey) ?? 5;
+      const yestScore = calcDayScore(yestKey);
+
+      document.getElementById('todayScoreVal').textContent = todayScore.toLocaleString('fa-IR');
+
+      const diffBadge = document.getElementById('scoreDiffBadge');
+      const diffReason = document.getElementById('scoreDiffReason');
+
+      if (yestScore !== null) {
+        const diff = Math.round((todayScore - yestScore) * 10) / 10;
+        if (diff > 0) {
+          diffBadge.textContent = `▲ ${diff.toLocaleString('fa-IR')} نمره بهتر از دیروز`;
+          diffReason.textContent = `آفرین! امروز نسبت به دیروز (${yestScore.toLocaleString('fa-IR')}) عملکرد منضبط‌تری داشتی و تصمیم‌های آگاهانه‌ات بیشتر بوده.`;
+        } else if (diff < 0) {
+          diffBadge.textContent = `▼ ${Math.abs(diff).toLocaleString('fa-IR')} نمره کمتر از دیروز`;
+          diffReason.textContent = `امروز نسبت به دیروز (${yestScore.toLocaleString('fa-IR')}) کمی افت داشتی؛ احتمالاً به خاطر تصمیم‌های تکانشی یا بهم خوردن ریتم صبحگاهی.`;
+        } else {
+          diffBadge.textContent = `● مشابه دیروز (${yestScore.toLocaleString('fa-IR')})`;
+          diffReason.textContent = `ریتم امروزت دقیقاً مثل دیروز بود. فردا با یک تغییر کوچک می‌تونی نمره‌ات را بالا ببری.`;
+        }
+      } else {
+        diffBadge.textContent = 'مقایسه با دیروز موجود نیست';
+        diffReason.textContent = 'وقتی لاگ‌های دیروز و امروز ثبت شوند، دقیقاً دلیل پیشرفت یا افتت را اینجا می‌نویسم.';
+      }
+
+      // Conscious vs Impulsive
+      const conscious = todayLogs.filter(l => l.decision === 'آگاهانه').length;
+      const impulsive = todayLogs.filter(l => l.decision === 'تکانشی').length;
+      const total = conscious + impulsive || 1;
+      const pct = Math.round((conscious / total) * 100);
+      document.getElementById('consciousBar').style.width = `${pct}%`;
+      document.getElementById('impulsiveBar').style.width = `${100 - pct}%`;
+      document.getElementById('ratioPercentText').textContent = `${pct.toLocaleString('fa-IR')}٪ آگاهانه`;
+      document.getElementById('consciousCount').textContent = conscious.toLocaleString('fa-IR');
+      document.getElementById('impulsiveCount').textContent = impulsive.toLocaleString('fa-IR');
+
+      // Highlights & Lowlights
+      const posLogs = todayLogs.filter(l => l.impact > 0);
+      const negLogs = todayLogs.filter(l => l.impact < 0);
+
+      document.getElementById('highlightsList').innerHTML = posLogs.length
+        ? posLogs.map(l => `<li>• ${escapeHtml(l.text)}</li>`).join('')
+        : '<li class="opacity-60">هنوز نقطه قوتی ثبت نشده.</li>';
+
+      document.getElementById('lowlightsList').innerHTML = negLogs.length
+        ? negLogs.map(l => `<li>• ${escapeHtml(l.text)}</li>`).join('')
+        : '<li class="opacity-60">آفرین! لغزشی برای امروز ثبت نشده.</li>';
+
+      // Micro-Actions for Tomorrow
+      const actions = [];
+      if (negLogs.some(l => l.category === 'معنویت و انضباط')) {
+        actions.push('گوشی را دورتر از تخت بگذار تا بیدار شدن برای نماز صبح و شروع روزت راحت‌تر شود.');
+      }
+      if (negLogs.some(l => l.category === 'سلامت و کنترل نفس')) {
+        actions.push('قبل از خروج از خانه یک وعده سالم و ساده بخور تا درگیر هوس‌های لحظه‌ای نشوی.');
+      }
+      if (negLogs.some(l => l.category === 'مالی و مصرف')) {
+        actions.push('برای فردا قبل از هر هزینه غیرضروری، قانون ۱۰ دقیقه مکث را اجرا کن.');
+      }
+      if (actions.length === 0) {
+        actions.push('همین ریتم مثبت را حفظ کن و فردا یک تصمیم آگاهانه کوچک جدید به روزت اضافه کن.');
+      }
+      document.getElementById('microActionsList').innerHTML = actions.map(a => `
+        <div class="p-3 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900 text-xs leading-relaxed text-indigo-900 dark:text-indigo-200">
+          💡 ${a}
+        </div>
+      `).join('');
+    }
+
+    function renderPatterns() {
+      // 7-Day Trend
+      const trendEl = document.getElementById('trendChart');
+      const days = [];
+      for (let i = 6; i >= 0; i--) {
+        const key = getOffsetDateKey(i);
+        const sc = calcDayScore(key);
+        days.push({ key, label: i === 0 ? 'امروز' : toJalaliShort(key).split(' ')[0], score: sc });
+      }
+      trendEl.innerHTML = days.map(d => {
+        const h = d.score !== null ? Math.max(12, d.score * 10) : 6;
+        const color = d.score === null
+          ? 'bg-slate-200 dark:bg-slate-800'
+          : d.score >= 7 ? 'bg-emerald-500' : d.score >= 5 ? 'bg-indigo-500' : 'bg-rose-500';
+        return `
+          <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
+            <span class="text-[10px] font-bold text-slate-500">${d.score !== null ? d.score.toLocaleString('fa-IR') : '-'}</span>
+            <div class="w-full max-w-[32px] rounded-t-xl ${color} transition-all duration-500" style="height: ${h}%"></div>
+            <span class="text-[10px] text-slate-500 truncate">${d.label}</span>
+          </div>
+        `;
+      }).join('');
+
+      // Life Balance Bars
+      const balEl = document.getElementById('lifeBalanceBars');
+      balEl.innerHTML = CATEGORIES.map(cat => {
+        const catLogs = logs.filter(l => l.category === cat);
+        const avg = catLogs.length
+          ? Math.max(10, Math.min(100, Math.round(50 + (catLogs.reduce((a, b) => a + b.impact, 0) / catLogs.length) * 25)))
+          : 50;
+        const color = avg >= 65 ? 'bg-emerald-500' : avg >= 45 ? 'bg-indigo-500' : 'bg-rose-500';
+        return `
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <span class="font-medium">${cat}</span>
+              <span class="text-slate-500">${avg.toLocaleString('fa-IR')}٪</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full ${color} rounded-full transition-all duration-500" style="width: ${avg}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Hidden Triggers Detection
+      const triggers = [];
+      const missedPrayerDates = new Set(logs.filter(l => /قضا/.test(l.text)).map(l => l.dateKey));
+      if (missedPrayerDates.size > 0) {
+        const badFoodOnMissed = logs.filter(l => missedPrayerDates.has(l.dateKey) && l.impact < 0 && l.category === 'سلامت و کنترل نفس').length;
+        if (badFoodOnMissed > 0) {
+          triggers.push(`در <b>${badFoodOnMissed.toLocaleString('fa-IR')} مورد</b>، روزهایی که نماز صبحت قضا شده، در ادامه روز کنترل اشتها یا هزینه‌های خوراکی‌ات افت کرده است.`);
+        } else {
+          triggers.push(`در <b>${missedPrayerDates.size.toLocaleString('fa-IR')} روز</b> اخیر نماز صبح قضا شده ثبت کرده‌ای؛ نظم صبحگاهی کلید اصلی ریتم روزانه توست.`);
+        }
+      }
+      const savings = logs.filter(l => /اتوبوس|مترو|صرفه‌جویی/.test(l.text)).length;
+      if (savings > 0) {
+        triggers.push(`تو تا الان <b>${savings.toLocaleString('fa-IR')} بار</b> با انتخاب آگاهانه (مثل اتوبوس به جای اسنپ) جلوی هزینه اضافه را گرفته‌ای!`);
+      }
+      if (triggers.length === 0) {
+        triggers.push('با ثبت لاگ‌های بیشتر در چند روز آینده، زنجیره علت و معلول رفتارهای تو اینجا نمایش داده می‌شود.');
+      }
+
+      document.getElementById('triggersList').innerHTML = triggers.map(t => `
+        <div class="p-3 rounded-2xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-900 text-xs leading-relaxed text-amber-900 dark:text-amber-200">
+          ⚡ ${t}
+        </div>
+      `).join('');
+    }
+
+    // ==================== COACH CHAT ====================
+    function askQuickQuestion(q) {
+      document.getElementById('chatInput').value = q;
+      sendChat();
+    }
+
+    async function sendChat() {
+      const input = document.getElementById('chatInput');
+      const q = input.value.trim();
+      if (!q) return;
+      input.value = '';
+
+      appendChatBubble(q, 'user');
+
+      let reply = '';
+      if (settings.apiKey) {
+        reply = await askGeminiCoach(q);
+      } else {
+        reply = answerCoachLocally(q);
+      }
+      appendChatBubble(reply, 'bot');
+    }
+
+    function appendChatBubble(text, sender) {
+      const box = document.getElementById('chatMessages');
+      const isUser = sender === 'user';
+      const div = document.createElement('div');
+      div.className = `flex ${isUser ? 'justify-end' : 'justify-start'}`;
+      div.innerHTML = `<div class="max-w-[85%] rounded-3xl ${isUser ? 'rounded-tl-md bg-indigo-600 text-white' : 'rounded-tr-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800'} p-3.5 text-sm shadow-sm leading-relaxed">${escapeHtml(text)}</div>`;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function answerCoachLocally(q) {
+      if (logs.length === 0) return 'هنوز هیچ لاگی ثبت نشده! چند گزارش ثبت کن تا بتونم دقیق راهنماییت کنم.';
+
+      if (/نماز|قضا/.test(q)) {
+        const missed = logs.filter(l => /نماز/.test(l.text) && /قضا/.test(l.text)).length;
+        const ok = logs.filter(l => /نماز/.test(l.text) && !/قضا/.test(l.text)).length;
+        return `در کل لاگ‌های ثبت‌شده، ${missed.toLocaleString('fa-IR')} بار نماز قضا شده و ${ok.toLocaleString('fa-IR')} بار نماز به موقع داشتی.`;
+      }
+      if (/هزینه|خرج|اسنپ|اتوبوس|پول/.test(q)) {
+        const good = logs.filter(l => l.category === 'مالی و مصرف' && l.impact > 0).length;
+        const bad = logs.filter(l => l.category === 'مالی و مصرف' && l.impact < 0).length;
+        return `در بخش مالی، ${good.toLocaleString('fa-IR')} تصمیم صرفه‌جویانه (مثل اتوبوس به جای اسنپ) و ${bad.toLocaleString('fa-IR')} هزینه تکانشی ثبت شده است.`;
+      }
+      if (/بهترین روز/.test(q)) {
+        const dates = [...new Set(logs.map(l => l.dateKey))];
+        let best = { key: '', score: -1 };
+        dates.forEach(d => {
+          const s = calcDayScore(d) || 0;
+          if (s > best.score) best = { key: d, score: s };
+        });
+        return `بهترین روز تو ${toJalaliShort(best.key)} با امتیاز ${best.score.toLocaleString('fa-IR')} از ۱۰ بوده است!`;
+      }
+      if (/ضعف|بدتر|لغزش/.test(q)) {
+        const negs = logs.filter(l => l.impact < 0);
+        if (negs.length === 0) return 'فعلاً هیچ نقطه ضعفی در لاگ‌ها پیدا نکردم. دمت گرم!';
+        const counts = {};
+        negs.forEach(l => counts[l.category] = (counts[l.category] || 0) + 1);
+        const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+        return `بیشترین لغزش‌های تو مربوط به دسته «${top[0]}» با ${top[1].toLocaleString('fa-IR')} مورد است.`;
+      }
+      return `بر اساس ${logs.length.toLocaleString('fa-IR')} لاگ ثبت‌شده، میانگین تصمیم‌های آگاهانه‌ات خوب بوده. می‌تونی دقیق‌تر بپرسی درباره نماز، هزینه‌ها، بهترین روز یا نقاط ضعف!`;
+    }
+
+    async function askGeminiCoach(question) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${settings.apiKey}`;
+      const context = logs.slice(0, 40).map(l => `[${l.dateKey} ${l.time}] (${l.category} - ${l.decision}) ${l.text}`).join('\n');
+      const prompt = `تو مربی هوشمند فارسی‌زبان هستی. با توجه به لاگ‌های روزانه کاربر، صمیمی، کوتاه و دقیق به سوالش پاسخ بده.\nلاگ‌ها:\n${context}\n\nسوال کاربر: ${question}`;
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        });
+        const data = await res.json();
+        return data?.candidates?.[0]?.content?.parts?.[0]?.text || answerCoachLocally(question);
+      } catch (e) {
+        return answerCoachLocally(question);
+      }
+    }
+
+    // ==================== NAVIGATION, THEME, SETTINGS ====================
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = `nav-btn flex flex-col items-center gap-1 py-1.5 rounded-2xl transition ${active ? 'text-indigo-600 dark:text-indigo-400 bg-indigo-50/70 dark:bg-indigo-950/50' : 'text-slate-500 dark:text-slate-400'}`;
+      });
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      settings.theme = isDark ? 'dark' : 'light';
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    }
+
+    function openSettingsModal() {
+      const m = document.getElementById('settingsModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeSettingsModal() {
+      const m = document.getElementById('settingsModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function saveApiKey() {
+      settings.apiKey = document.getElementById('geminiKeyInput').value.trim();
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      updateApiBadge();
+      showToast('تنظیمات کلید ذخیره شد.');
+    }
+
+    function updateApiBadge() {
+      const b = document.getElementById('apiStatusBadge');
+      if (settings.apiKey) {
+        b.textContent = 'متصل به Gemini';
+        b.className = 'text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 font-medium';
+      } else {
+        b.textContent = 'موتور داخلی';
+        b.className = 'text-[11px] px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500';
+      }
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(logs, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ayeneh-backup-${getDateKey()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('فایل پشتیبان دانلود شد.');
+    }
+
+    function importBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (Array.isArray(parsed)) {
+            logs = parsed;
+            saveLogs();
+            renderAll();
+            showToast('پشتیبان با موفقیت بازیابی شد.');
+            closeSettingsModal();
+          }
+        } catch (err) { showToast('فایل نامعتبر است.'); }
+      };
+      reader.readAsText(file);
+    }
+
+    function clearAllData() {
+      logs = [];
+      saveLogs();
+      renderAll();
+      closeSettingsModal();
+      showToast('همه لاگ‌ها پاک شدند.');
+    }
+
+    function seedSampleData() {
+      const today = getDateKey();
+      const y1 = getOffsetDateKey(1);
+      const y2 = getOffsetDateKey(2);
+      const y3 = getOffsetDateKey(3);
+
+      logs = [
+        { id: 101, dateKey: today, time: '۰۷:۱۵', hour: 7, text: 'نماز صبحم قضا شد و دیر بیدار شدم.', category: 'معنویت و انضباط', emotion: 'پشیمانی', decision: 'تکانشی', sentiment: 'منفی', impact: -2 },
+        { id: 102, dateKey: today, time: '۰۸:۴۰', hour: 8, text: 'الکی نتونستم شکمم رو کنترل کنم و رفتم کله‌پاچه خوردم و هزینه کردم.', category: 'سلامت و کنترل نفس', emotion: 'پشیمانی', decision: 'تکانشی', sentiment: 'منفی', impact: -2 },
+        { id: 103, dateKey: today, time: '۰۹:۲۰', hour: 9, text: 'دقت داشتم که با اسنپ نرم سر کار و با اتوبوس رفتم تا صرفه‌جویی بشه.', category: 'مالی و مصرف', emotion: 'رضایت', decision: 'آگاهانه', sentiment: 'مثبت', impact: 2 },
+        { id: 104, dateKey: today, time: '۱۴:۱۰', hour: 14, text: 'روی پروژه کار تمرکز عالی داشتم و بخش اصلیش تموم شد.', category: 'کار و رشد', emotion: 'انگیزه', decision: 'آگاهانه', sentiment: 'مثبت', impact: 2 },
+        { id: 201, dateKey: y1, time: '۰۵:۲۰', hour: 5, text: 'نماز صبح را اول وقت خواندم و آرامش داشتم.', category: 'معنویت و انضباط', emotion: 'رضایت', decision: 'آگاهانه', sentiment: 'مثبت', impact: 2 },
+        { id: 202, dateKey: y1, time: '۱۳:۰۰', hour: 13, text: 'برای ناهار به جای غذای خونه بیرون هزینه کردم.', category: 'مالی و مصرف', emotion: 'خنثی', decision: 'تکانشی', sentiment: 'منفی', impact: -1 },
+        { id: 301, dateKey: y2, time: '۰۷:۳۰', hour: 7, text: 'نماز صبحم قضا شد.', category: 'معنویت و انضباط', emotion: 'پشیمانی', decision: 'تکانشی', sentiment: 'منفی', impact: -2 },
+        { id: 302, dateKey: y2, time: '۱۰:۰۰', hour: 10, text: 'از روی هوس شیرینی و خوراکی اضافه خریدم.', category: 'سلامت و کنترل نفس', emotion: 'پشیمانی', decision: 'تکانشی', sentiment: 'منفی', impact: -1 },
+        { id: 401, dateKey: y3, time: '۰۵:۳۰', hour: 5, text: 'سحرخیزی عالی بود و نیم ساعت پیاده‌روی کردم.', category: 'سلامت و کنترل نفس', emotion: 'انگیزه', decision: 'آگاهانه', sentiment: 'مثبت', impact: 2 },
+        { id: 402, dateKey: y3, time: '۱۶:۰۰', hour: 16, text: 'با مترو برگشتم و کلی در هزینه صرفه‌جویی شد.', category: 'مالی و مصرف', emotion: 'رضایت', decision: 'آگاهانه', sentiment: 'مثبت', impact: 2 }
+      ];
+      saveLogs();
+      renderAll();
+      showToast('داده‌های نمونه با موفقیت اضافه شدند! تب تحلیل و الگوها را ببین.');
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    window.onload = initApp;
+  </script>
+</body>
+</html>
