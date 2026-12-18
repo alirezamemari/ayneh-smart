@@ -1,189 +1,208 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<html lang="fa" dir="rtl" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>آینه هوشمند | دفترچه خودشناسی ABC + ACT</title>
+    <title>آینه هوشمند | خودآگاهی و تحلیل رفتار</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
     <style>
         body {
             font-family: 'Vazirmatn', sans-serif;
-            background-color: #f4f6f8;
-            color: #1e293b;
+            background-color: #0b1120;
+            color: #e2e8f0;
             -webkit-tap-highlight-color: transparent;
         }
+        .card {
+            background-color: #131c31;
+            border: 1px solid #1e293b;
+        }
+        .input-dark {
+            background-color: #0f172a;
+            border: 1px solid #334155;
+            color: #f8fafc;
+        }
+        .input-dark:focus {
+            outline: none;
+            border-color: #14b8a6;
+        }
         .tab-active {
-            color: #0f766e;
-            border-bottom: 3px solid #0f766e;
+            color: #2dd4bf;
+            border-bottom: 2px solid #2dd4bf;
             font-weight: 700;
         }
         .recording-pulse {
-            animation: pulse-red 1.5s infinite;
+            animation: pulse-red 1.4s infinite;
         }
         @keyframes pulse-red {
-            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
-            70% { box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+            0% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.7); }
+            70% { box-shadow: 0 0 0 12px rgba(244, 63, 94, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
         }
-        /* اسکرول بار تمیز */
         ::-webkit-scrollbar { width: 5px; height: 5px; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
     </style>
 </head>
-<body class="pb-20">
+<body class="pb-20 min-h-screen">
 
-    <!-- هدر اصلی -->
-    <header class="bg-white shadow-sm sticky top-0 z-30">
+    <!-- هدر -->
+    <header class="bg-[#0f172a]/95 backdrop-blur border-b border-slate-800 sticky top-0 z-30">
         <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
             <div>
-                <h1 class="text-lg font-bold text-teal-800">آینه هوشمند</h1>
-                <p class="text-[11px] text-slate-500">تحلیل رفتار و خودشناسی (ABC + ACT)</p>
+                <h1 class="text-lg font-bold text-teal-400">آینه هوشمند</h1>
+                <p class="text-[11px] text-slate-400">ابزار خودآگاهی و تحلیل رفتار (ABC + ACT)</p>
             </div>
-            <button onclick="openSettingsModal()" class="p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 transition" title="تنظیمات و کلید API">
+            <button onclick="openSettingsModal()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition" title="تنظیمات">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                 </svg>
             </button>
         </div>
-        <!-- تب‌های ناوبری -->
-        <nav class="max-w-2xl mx-auto flex border-t border-slate-100 text-sm text-slate-600">
-            <button onclick="switchTab('logs')" id="tab-logs" class="flex-1 py-3 text-center tab-active">لاگ‌های روزانه</button>
-            <button onclick="switchTab('summary')" id="tab-summary" class="flex-1 py-3 text-center">خلاصه و الگوها</button>
-            <button onclick="switchTab('coach')" id="tab-coach" class="flex-1 py-3 text-center">مربی هوشمند</button>
+
+        <nav class="max-w-2xl mx-auto flex border-t border-slate-800 text-sm text-slate-400">
+            <button onclick="switchTab('logs')" id="tab-logs" class="flex-1 py-3 text-center tab-active transition">لاگ‌های روزانه</button>
+            <button onclick="switchTab('summary')" id="tab-summary" class="flex-1 py-3 text-center transition">خلاصه و الگوها</button>
+            <button onclick="switchTab('coach')" id="tab-coach" class="flex-1 py-3 text-center transition">مربی هوشمند</button>
         </nav>
     </header>
 
     <main class="max-w-2xl mx-auto px-4 py-4">
 
-        <!-- هشدار عدم تنظیم API Key -->
-        <div id="api-warning" class="hidden mb-4 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl p-3 text-xs flex items-center justify-between gap-2">
-            <span>برای فعال‌سازی تحلیل هوشمند ABC+ACT و مربی، کلید Gemini API را در تنظیمات وارد کنید.</span>
-            <button onclick="openSettingsModal()" class="shrink-0 bg-amber-600 text-white px-3 py-1.5 rounded-lg font-medium">تنظیمات</button>
+        <!-- هشدار API Key -->
+        <div id="api-warning" class="hidden mb-4 bg-amber-950/60 border border-amber-700/60 text-amber-200 rounded-xl p-3 text-xs flex items-center justify-between gap-2">
+            <span>برای تحلیل خودکار و مربی هوشمند، کلید Gemini API را در تنظیمات وارد و تست کنید.</span>
+            <button onclick="openSettingsModal()" class="shrink-0 bg-amber-600 hover:bg-amber-500 text-white px-3 py-1.5 rounded-lg font-medium">تنظیمات</button>
         </div>
 
         <!-- ==================== تب ۱: لاگ‌های روزانه ==================== -->
         <section id="view-logs">
-            <!-- انتخابگر تاریخ -->
-            <div class="bg-white rounded-2xl p-3 shadow-sm mb-4 flex items-center justify-between gap-3">
-                <div class="flex items-center gap-2">
-                    <button onclick="changeDate(-1)" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs">روز قبل</button>
-                    <input type="date" id="date-picker" onchange="renderLogs()" class="border border-slate-200 rounded-lg px-2 py-1 text-sm font-medium text-slate-700 focus:outline-none focus:border-teal-600">
-                    <button onclick="changeDate(1)" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs">روز بعد</button>
+            <!-- نوار انتخاب تاریخ شمسی -->
+            <div class="card rounded-2xl p-3 mb-4 flex items-center justify-between gap-2">
+                <button onclick="changeDate(-1)" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium">روز قبل</button>
+                <div class="text-center">
+                    <div id="jalali-date-display" class="text-sm font-bold text-teal-300"></div>
+                    <button onclick="goToToday()" class="text-[11px] text-slate-400 hover:text-teal-300 mt-0.5">بازگشت به امروز</button>
                 </div>
-                <button onclick="goToToday()" class="text-xs text-teal-700 font-semibold hover:underline">امروز</button>
+                <button onclick="changeDate(1)" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium">روز بعد</button>
             </div>
 
             <!-- باکس ثبت لاگ جدید -->
-            <div class="bg-white rounded-2xl p-4 shadow-sm mb-5">
-                <label class="block text-xs font-semibold text-slate-600 mb-2">ثبت واقعه یا رفتار جدید برای تاریخ انتخاب‌شده:</label>
-                <textarea id="log-input" rows="3" class="w-full border border-slate-200 rounded-xl p-3 text-sm focus:outline-none focus:border-teal-600 resize-none leading-relaxed" placeholder="بنویسید یا دکمه میکروفون را بزنید..."></textarea>
-                
+            <div class="card rounded-2xl p-4 mb-5">
+                <div class="flex items-center justify-between mb-2">
+                    <label class="text-xs font-semibold text-slate-300">ثبت واقعه یا رفتار جدید:</label>
+                    <button onclick="clearInput()" class="text-[11px] text-slate-400 hover:text-rose-400">پاک کردن متن</button>
+                </div>
+                <textarea id="log-input" rows="4" class="input-dark w-full rounded-xl p-3 text-sm leading-relaxed resize-none" placeholder="اتفاق، واکنش و حس خودت را بنویس یا با میکروفون بگو..."></textarea>
+
                 <div class="flex items-center justify-between mt-3 gap-2">
-                    <button id="mic-btn" onclick="toggleRecording()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 text-sm font-medium transition">
-                        <svg id="mic-icon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <button id="mic-btn" onclick="toggleRecording()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-sm font-medium transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-rose-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
                         </svg>
                         <span id="mic-text">ضبط صوتی</span>
                     </button>
 
-                    <button id="submit-log-btn" onclick="submitLog()" class="flex-1 bg-teal-700 hover:bg-teal-800 text-white py-2.5 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2">
-                        <span>ثبت و تحلیل</span>
+                    <button id="submit-log-btn" onclick="submitLog()" class="flex-1 bg-teal-600 hover:bg-teal-500 text-white py-2.5 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2">
+                        ثبت و تحلیل هوشمند
                     </button>
                 </div>
-                <p id="mic-status" class="text-[11px] text-slate-400 mt-2 hidden"></p>
+                <p id="mic-status" class="text-[11px] text-rose-300 mt-2 hidden"></p>
+                <p id="log-error-box" class="text-xs text-rose-300 bg-rose-950/60 border border-rose-800/60 rounded-lg p-2.5 mt-3 hidden"></p>
             </div>
 
-            <!-- لیست لاگ‌های تاریخ انتخاب‌شده -->
+            <!-- لیست لاگ‌ها -->
             <div class="flex items-center justify-between mb-2 px-1">
-                <h2 class="text-sm font-bold text-slate-700">لاگ‌های ثبت‌شده (<span id="logs-count">0</span>)</h2>
-                <button onclick="analyzeAllUnanalyzed()" id="btn-reanalyze-day" class="text-xs text-teal-700 hover:underline hidden">تحلیل موارد تحلیل‌نشده</button>
+                <h2 class="text-sm font-bold text-slate-200">لاگ‌های این روز (<span id="logs-count">0</span>)</h2>
+                <button onclick="analyzeAllUnanalyzed()" id="btn-reanalyze-day" class="text-xs text-teal-400 hover:underline hidden">تحلیل موارد تحلیل‌نشده</button>
             </div>
             <div id="logs-container" class="space-y-3"></div>
         </section>
 
         <!-- ==================== تب ۲: خلاصه و الگوها ==================== -->
         <section id="view-summary" class="hidden space-y-4">
-            <div class="bg-white rounded-2xl p-4 shadow-sm">
-                <h2 class="text-sm font-bold text-slate-800 mb-3">نمای کلی ارزش‌های ACT (بر اساس کل لاگ‌های تحلیل‌شده)</h2>
+            <div class="card rounded-2xl p-4">
+                <h2 class="text-sm font-bold text-slate-200 mb-3">وضعیت کلی رفتارها (بر اساس کل لاگ‌ها)</h2>
                 <div class="grid grid-cols-2 gap-3 text-center">
-                    <div class="bg-emerald-50 border border-emerald-100 rounded-xl p-3">
-                        <div class="text-2xl font-bold text-emerald-700" id="stat-toward">0</div>
-                        <div class="text-xs text-emerald-800 mt-1">حرکت به سمت ارزش‌ها<br>(نقاط قوت)</div>
+                    <div class="bg-emerald-950/40 border border-emerald-800/50 rounded-xl p-3">
+                        <div class="text-3xl font-bold text-emerald-400" id="stat-toward">0</div>
+                        <div class="text-xs text-emerald-200/90 mt-1">حرکت به سمت ارزش‌ها<br>(نقاط قوت)</div>
                     </div>
-                    <div class="bg-rose-50 border border-rose-100 rounded-xl p-3">
-                        <div class="text-2xl font-bold text-rose-700" id="stat-away">0</div>
-                        <div class="text-xs text-rose-800 mt-1">حرکت دور از ارزش‌ها / اجتناب<br>(نقاط قابل بهبود)</div>
+                    <div class="bg-rose-950/40 border border-rose-800/50 rounded-xl p-3">
+                        <div class="text-3xl font-bold text-rose-400" id="stat-away">0</div>
+                        <div class="text-xs text-rose-200/90 mt-1">حرکت دور از ارزش‌ها<br>(نقاط قابل بهبود)</div>
                     </div>
                 </div>
-                <p class="text-[11px] text-slate-500 mt-3 text-center">بدون نمره‌دهی و قضاوت عددی؛ صرفاً مشاهده نسبت رفتارها.</p>
             </div>
 
-            <div class="bg-white rounded-2xl p-4 shadow-sm">
+            <div class="card rounded-2xl p-4">
                 <div class="flex items-center justify-between mb-3">
-                    <h2 class="text-sm font-bold text-slate-800">کشف الگوهای پنهان و گزارش تحلیلی</h2>
-                    <button onclick="generatePatternReport()" id="btn-pattern" class="bg-teal-700 hover:bg-teal-800 text-white text-xs px-3 py-1.5 rounded-lg font-medium transition">تولید گزارش</button>
+                    <h2 class="text-sm font-bold text-slate-200">کشف الگوهای رفتاری و علت و معلول</h2>
+                    <button onclick="generatePatternReport()" id="btn-pattern" class="bg-teal-600 hover:bg-teal-500 text-white text-xs px-3 py-1.5 rounded-lg font-medium transition">تولید گزارش</button>
                 </div>
-                <div id="pattern-output" class="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap bg-slate-50 rounded-xl p-3 min-h-[100px] border border-slate-100">
-                    هنوز گزارشی تولید نشده است. برای بررسی زنجیره علت و معلول، محرک‌ها و الگوهای رفتاری بین لاگ‌های مختلف روی «تولید گزارش» بزنید.
+                <div id="pattern-output" class="text-sm text-slate-300 leading-relaxed whitespace-pre-wrap bg-[#0f172a] rounded-xl p-3 min-h-[110px] border border-slate-800">
+                    هنوز گزارشی تولید نشده است. روی «تولید گزارش» بزنید تا الگوهای پنهان بین لاگ‌ها استخراج شود.
                 </div>
             </div>
         </section>
 
         <!-- ==================== تب ۳: مربی هوشمند ==================== -->
-        <section id="view-coach" class="hidden flex flex-col h-[calc(100vh-170px)]">
-            <div class="bg-slate-800 text-white text-xs px-3 py-2 rounded-xl mb-3 flex items-center justify-between">
-                <span>لحن مربی: <strong>تحلیلگر، رک، دقیق و بدون تعارف</strong></span>
-                <button onclick="clearChat()" class="text-slate-300 hover:text-white underline">پاک کردن گفتگو</button>
+        <section id="view-coach" class="hidden flex flex-col h-[calc(100vh-175px)]">
+            <div class="bg-slate-800/80 border border-slate-700 text-slate-200 text-xs px-3 py-2 rounded-xl mb-3 flex items-center justify-between">
+                <span>لحن مربی: <strong class="text-teal-300">تحلیلگر، رک، دقیق و بدون تعارف</strong></span>
+                <button onclick="clearChat()" class="text-slate-400 hover:text-white underline">پاک کردن گفتگو</button>
             </div>
 
-            <div id="chat-messages" class="flex-1 overflow-y-auto space-y-3 p-2 bg-white rounded-2xl shadow-sm border border-slate-100 mb-3">
-                <div class="text-center text-xs text-slate-400 py-6">
-                    سوال خود را درباره رفتارها، عادت‌ها، روزهای گذشته یا الگوهای خودشناسی‌تان بپرسید.
+            <div id="chat-messages" class="flex-1 overflow-y-auto space-y-3 p-3 card rounded-2xl mb-3">
+                <div class="text-center text-xs text-slate-500 py-6">
+                    سوال خود را درباره رفتارها، عادت‌ها و الگوهای خودشناسی‌تان بپرسید.
                 </div>
             </div>
 
             <div class="flex items-end gap-2">
-                <textarea id="chat-input" rows="2" class="flex-1 border border-slate-200 rounded-xl p-3 text-sm bg-white focus:outline-none focus:border-teal-600 resize-none" placeholder="مثلاً: دلیل تکرار لغزش‌های صبحگاهی من چیه؟"></textarea>
-                <button id="send-chat-btn" onclick="sendChatMessage()" class="bg-teal-700 hover:bg-teal-800 text-white px-5 py-3 rounded-xl font-bold text-sm h-[66px] transition">ارسال</button>
+                <textarea id="chat-input" rows="2" class="input-dark flex-1 rounded-xl p-3 text-sm resize-none" placeholder="مثلاً: الگوی اصلی لغزش‌های من توی روزهای اخیر چی بوده؟"></textarea>
+                <button id="send-chat-btn" onclick="sendChatMessage()" class="bg-teal-600 hover:bg-teal-500 text-white px-5 py-3 rounded-xl font-bold text-sm h-[66px] transition">ارسال</button>
             </div>
         </section>
 
     </main>
 
     <!-- ==================== مودال تنظیمات ==================== -->
-    <div id="settings-modal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+    <div id="settings-modal" class="fixed inset-0 bg-black/70 z-50 hidden flex items-center justify-center p-4">
+        <div class="card rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
             <div class="flex items-center justify-between">
-                <h3 class="font-bold text-slate-800">تنظیمات اپلیکیشن</h3>
-                <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
+                <h3 class="font-bold text-slate-100">تنظیمات و اتصال هوشمند</h3>
+                <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-slate-200 text-2xl leading-none">&times;</button>
             </div>
 
             <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">کلید Google Gemini API</label>
-                <input type="password" id="api-key-input" dir="ltr" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-teal-600" placeholder="AIzaSy...">
-                <p class="text-[11px] text-slate-500 mt-1">کلید فقط در مرورگر گوشی شما ذخیره می‌شود.</p>
+                <label class="block text-xs font-bold text-slate-300 mb-1">کلید Google Gemini API</label>
+                <input type="password" id="api-key-input" dir="ltr" class="input-dark w-full rounded-xl px-3 py-2 text-sm" placeholder="AIzaSy...">
+                <p class="text-[11px] text-slate-400 mt-1">کلید فقط روی حافظه گوشی شما ذخیره می‌شود.</p>
             </div>
 
             <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">مدل هوش مصنوعی</label>
-                <select id="model-select" dir="ltr" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-teal-600">
-                    <option value="gemini-2.5-flash">gemini-2.5-flash (سریع و دقیق)</option>
+                <label class="block text-xs font-bold text-slate-300 mb-1">مدل هوش مصنوعی</label>
+                <select id="model-select" dir="ltr" class="input-dark w-full rounded-xl px-3 py-2 text-sm">
+                    <option value="gemini-2.5-flash">gemini-2.5-flash</option>
                     <option value="gemini-2.0-flash">gemini-2.0-flash</option>
                     <option value="gemini-1.5-flash">gemini-1.5-flash</option>
                 </select>
             </div>
 
-            <button onclick="saveSettings()" class="w-full bg-teal-700 hover:bg-teal-800 text-white py-2.5 rounded-xl text-sm font-bold">ذخیره تنظیمات</button>
+            <div class="flex gap-2">
+                <button onclick="testApiConnection()" id="btn-test-api" class="flex-1 bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 py-2.5 rounded-xl text-xs font-bold">تست اتصال</button>
+                <button onclick="saveSettings()" class="flex-1 bg-teal-600 hover:bg-teal-500 text-white py-2.5 rounded-xl text-xs font-bold">ذخیره تنظیمات</button>
+            </div>
+            <div id="api-test-result" class="text-xs rounded-xl p-2.5 hidden"></div>
 
-            <hr class="border-slate-100">
+            <hr class="border-slate-800">
 
             <div class="space-y-2">
-                <h4 class="text-xs font-bold text-slate-700">پشتیبان‌گیری و بازیابی (JSON)</h4>
+                <h4 class="text-xs font-bold text-slate-300">پشتیبان‌گیری (JSON)</h4>
                 <div class="flex gap-2">
-                    <button onclick="exportData()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 py-2 rounded-xl text-xs font-semibold">دانلود بکاپ</button>
-                    <label class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 py-2 rounded-xl text-xs font-semibold text-center cursor-pointer">
+                    <button onclick="exportData()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-200 py-2 rounded-xl text-xs">دانلود بکاپ</button>
+                    <label class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-200 py-2 rounded-xl text-xs text-center cursor-pointer">
                         بازیابی بکاپ
                         <input type="file" accept=".json" onchange="importData(event)" class="hidden">
                     </label>
@@ -192,84 +211,86 @@
         </div>
     </div>
 
-    <!-- ==================== مودال ویرایش لاگ و تحلیل ==================== -->
-    <div id="edit-modal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 shadow-xl space-y-3">
+    <!-- ==================== مودال ویرایش ==================== -->
+    <div id="edit-modal" class="fixed inset-0 bg-black/70 z-50 hidden flex items-center justify-center p-4">
+        <div class="card rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 shadow-2xl space-y-3">
             <div class="flex items-center justify-between">
-                <h3 class="font-bold text-slate-800">ویرایش لاگ و تحلیل ABC + ACT</h3>
-                <button onclick="closeEditModal()" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
+                <h3 class="font-bold text-slate-100">ویرایش لاگ و تحلیل</h3>
+                <button onclick="closeEditModal()" class="text-slate-400 hover:text-slate-200 text-2xl leading-none">&times;</button>
             </div>
             <input type="hidden" id="edit-id">
 
             <div class="grid grid-cols-2 gap-2">
                 <div>
-                    <label class="block text-xs text-slate-600 mb-1">تاریخ</label>
-                    <input type="date" id="edit-date" class="w-full border border-slate-200 rounded-lg px-2 py-1.5 text-sm">
+                    <label class="block text-xs text-slate-400 mb-1">تاریخ (میلادی ذخیره می‌شود)</label>
+                    <input type="date" id="edit-date" class="input-dark w-full rounded-lg px-2 py-1.5 text-sm">
                 </div>
                 <div>
-                    <label class="block text-xs text-slate-600 mb-1">ساعت</label>
-                    <input type="time" id="edit-time" class="w-full border border-slate-200 rounded-lg px-2 py-1.5 text-sm">
+                    <label class="block text-xs text-slate-400 mb-1">ساعت</label>
+                    <input type="time" id="edit-time" class="input-dark w-full rounded-lg px-2 py-1.5 text-sm">
                 </div>
             </div>
 
             <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">متن اصلی لاگ</label>
-                <textarea id="edit-text" rows="3" class="w-full border border-slate-200 rounded-xl p-2 text-sm focus:border-teal-600 focus:outline-none"></textarea>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">متن لاگ</label>
+                <textarea id="edit-text" rows="3" class="input-dark w-full rounded-xl p-2 text-sm"></textarea>
             </div>
 
-            <div class="border-t border-slate-100 pt-3 space-y-2">
+            <div class="border-t border-slate-800 pt-3 space-y-2">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-teal-800">تحلیل ABC + ACT</span>
-                    <button onclick="reanalyzeFromModal()" id="btn-modal-reanalyze" class="text-[11px] bg-teal-50 text-teal-700 px-2 py-1 rounded-lg border border-teal-200 font-medium">تحلیل مجدد با هوش مصنوعی</button>
+                    <span class="text-xs font-bold text-teal-400">تحلیل ABC + ACT</span>
+                    <button onclick="reanalyzeFromModal()" id="btn-modal-reanalyze" class="text-[11px] bg-teal-950 text-teal-300 px-2.5 py-1 rounded-lg border border-teal-800">تحلیل مجدد با هوش مصنوعی</button>
                 </div>
 
                 <div>
-                    <label class="block text-xs text-slate-600 mb-1">جهت‌گیری رفتاری (ACT)</label>
-                    <select id="edit-direction" class="w-full border border-slate-200 rounded-lg px-2 py-1.5 text-sm">
+                    <label class="block text-xs text-slate-400 mb-1">جهت‌گیری رفتاری (ACT)</label>
+                    <select id="edit-direction" class="input-dark w-full rounded-lg px-2 py-1.5 text-sm">
                         <option value="toward">حرکت به سمت ارزش‌ها (نقطه قوت)</option>
-                        <option value="away">حرکت دور از ارزش‌ها / اجتناب (نقطه قابل بهبود)</option>
-                        <option value="neutral">خنثی / مشاهده توصیفی</option>
+                        <option value="away">حرکت دور از ارزش‌ها (نقطه قابل بهبود)</option>
+                        <option value="neutral">مشاهده توصیفی / خنثی</option>
                     </select>
                 </div>
 
                 <div>
-                    <label class="block text-xs text-slate-600 mb-1">A - پیش‌زمینه / محرک</label>
-                    <input type="text" id="edit-a" class="w-full border border-slate-200 rounded-lg px-2 py-1.5 text-sm">
+                    <label class="block text-xs text-slate-400 mb-1">A - پیش‌زمینه / محرک</label>
+                    <input type="text" id="edit-a" class="input-dark w-full rounded-lg px-2 py-1.5 text-sm">
                 </div>
                 <div>
-                    <label class="block text-xs text-slate-600 mb-1">B - رفتار / واکنش</label>
-                    <input type="text" id="edit-b" class="w-full border border-slate-200 rounded-lg px-2 py-1.5 text-sm">
+                    <label class="block text-xs text-slate-400 mb-1">B - رفتار / واکنش</label>
+                    <input type="text" id="edit-b" class="input-dark w-full rounded-lg px-2 py-1.5 text-sm">
                 </div>
                 <div>
-                    <label class="block text-xs text-slate-600 mb-1">C - پیامد واقعی</label>
-                    <input type="text" id="edit-c" class="w-full border border-slate-200 rounded-lg px-2 py-1.5 text-sm">
+                    <label class="block text-xs text-slate-400 mb-1">C - پیامد واقعی</label>
+                    <input type="text" id="edit-c" class="input-dark w-full rounded-lg px-2 py-1.5 text-sm">
                 </div>
                 <div>
-                    <label class="block text-xs text-slate-600 mb-1">تحلیل عمیق (نقطه قوت / قابل بهبود)</label>
-                    <textarea id="edit-insight" rows="3" class="w-full border border-slate-200 rounded-xl p-2 text-sm"></textarea>
+                    <label class="block text-xs text-slate-400 mb-1">تحلیل عمیق</label>
+                    <textarea id="edit-insight" rows="3" class="input-dark w-full rounded-xl p-2 text-sm"></textarea>
                 </div>
             </div>
 
             <div class="flex gap-2 pt-2">
-                <button onclick="saveEditedLog()" class="flex-1 bg-teal-700 hover:bg-teal-800 text-white py-2.5 rounded-xl text-sm font-bold">ذخیره تغییرات</button>
-                <button onclick="closeEditModal()" class="px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 py-2.5 rounded-xl text-sm">انصراف</button>
+                <button onclick="saveEditedLog()" class="flex-1 bg-teal-600 hover:bg-teal-500 text-white py-2.5 rounded-xl text-sm font-bold">ذخیره تغییرات</button>
+                <button onclick="closeEditModal()" class="px-4 bg-slate-800 hover:bg-slate-700 text-slate-300 py-2.5 rounded-xl text-sm">انصراف</button>
             </div>
         </div>
     </div>
 
     <script>
-        // ==================== مدیریت داده‌ها ====================
-        const STORAGE_LOGS = 'ayeneh_abc_act_logs_v1';
-        const STORAGE_SETTINGS = 'ayeneh_settings_v1';
-        const STORAGE_CHAT = 'ayeneh_chat_v1';
+        // ==================== ذخیره‌سازی ====================
+        const STORAGE_LOGS = 'ayeneh_dark_logs_v2';
+        const STORAGE_SETTINGS = 'ayeneh_dark_settings_v2';
+        const STORAGE_CHAT = 'ayeneh_dark_chat_v2';
 
-        let logs = JSON.parse(localStorage.getItem(STORAGE_LOGS) || '[]');
-        let settings = JSON.parse(localStorage.getItem(STORAGE_SETTINGS) || '{"apiKey":"","model":"gemini-2.5-flash"}');
+        let logs = JSON.parse(localStorage.getItem(STORAGE_LOGS) || localStorage.getItem('ayeneh_abc_act_logs_v1') || '[]');
+        let settings = JSON.parse(localStorage.getItem(STORAGE_SETTINGS) || localStorage.getItem('ayeneh_settings_v1') || '{"apiKey":"","model":"gemini-2.0-flash"}');
         let chatHistory = JSON.parse(localStorage.getItem(STORAGE_CHAT) || '[]');
+        let selectedDate = getTodayStr();
 
         function saveLogs() { localStorage.setItem(STORAGE_LOGS, JSON.stringify(logs)); }
         function saveChat() { localStorage.setItem(STORAGE_CHAT, JSON.stringify(chatHistory)); }
 
+        // ==================== تبدیل دقیق تاریخ به شمسی ====================
         function getTodayStr() {
             const d = new Date();
             const offset = d.getTimezoneOffset() * 60000;
@@ -277,13 +298,44 @@
         }
 
         function getCurrentTimeStr() {
-            const d = new Date();
-            return d.toTimeString().slice(0, 5);
+            return new Date().toTimeString().slice(0, 5);
         }
 
-        // مقداردهی اولیه
+        function formatJalali(isoDateStr) {
+            try {
+                const d = new Date(isoDateStr + 'T12:00:00');
+                return new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
+                    weekday: 'long',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                }).format(d);
+            } catch (e) {
+                return isoDateStr;
+            }
+        }
+
+        function updateDateDisplay() {
+            document.getElementById('jalali-date-display').textContent = formatJalali(selectedDate);
+        }
+
+        function changeDate(days) {
+            const d = new Date(selectedDate + 'T12:00:00');
+            d.setDate(d.getDate() + days);
+            const offset = d.getTimezoneOffset() * 60000;
+            selectedDate = new Date(d - offset).toISOString().slice(0, 10);
+            updateDateDisplay();
+            renderLogs();
+        }
+
+        function goToToday() {
+            selectedDate = getTodayStr();
+            updateDateDisplay();
+            renderLogs();
+        }
+
         window.addEventListener('DOMContentLoaded', () => {
-            document.getElementById('date-picker').value = getTodayStr();
+            updateDateDisplay();
             checkApiWarning();
             renderLogs();
             renderStats();
@@ -291,12 +343,9 @@
         });
 
         function checkApiWarning() {
-            const warn = document.getElementById('api-warning');
-            if (!settings.apiKey) warn.classList.remove('hidden');
-            else warn.classList.add('hidden');
+            document.getElementById('api-warning').classList.toggle('hidden', !!settings.apiKey);
         }
 
-        // ==================== جابه‌جایی تب‌ها ====================
         function switchTab(tab) {
             ['logs', 'summary', 'coach'].forEach(t => {
                 document.getElementById(`view-${t}`).classList.add('hidden');
@@ -307,59 +356,50 @@
             if (tab === 'summary') renderStats();
         }
 
-        // ==================== مدیریت تاریخ ====================
-        function changeDate(days) {
-            const picker = document.getElementById('date-picker');
-            const current = new Date(picker.value + 'T12:00:00');
-            current.setDate(current.getDate() + days);
-            const offset = current.getTimezoneOffset() * 60000;
-            picker.value = new Date(current - offset).toISOString().slice(0, 10);
-            renderLogs();
+        function clearInput() {
+            document.getElementById('log-input').value = '';
+            finalTranscript = '';
+            document.getElementById('log-error-box').classList.add('hidden');
         }
 
-        function goToToday() {
-            document.getElementById('date-picker').value = getTodayStr();
-            renderLogs();
-        }
-
-        // ==================== ضبط صوتی پیوسته ====================
+        // ==================== ضبط صوتی بدون تکرار کلمات ====================
         let recognition = null;
         let isRecording = false;
         let finalTranscript = '';
 
         function initSpeechRecognition() {
-            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-            if (!SpeechRecognition) return null;
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SR) return null;
 
-            const rec = new SpeechRecognition();
+            const rec = new SR();
             rec.lang = 'fa-IR';
             rec.continuous = true;
-            rec.interimResults = true;
+            rec.interimResults = false; // جلوگیری از باگ تکرار کلمات در اندروید کروم
 
             rec.onresult = (event) => {
-                let interimTranscript = '';
+                let added = '';
                 for (let i = event.resultIndex; i < event.results.length; i++) {
-                    const transcript = event.results[i][0].transcript;
                     if (event.results[i].isFinal) {
-                        finalTranscript += transcript + ' ';
-                    } else {
-                        interimTranscript += transcript;
+                        const chunk = event.results[i][0].transcript.trim();
+                        if (chunk && !finalTranscript.endsWith(chunk)) {
+                            added += chunk + ' ';
+                        }
                     }
                 }
-                const input = document.getElementById('log-input');
-                input.value = (finalTranscript + interimTranscript).trim();
+                if (added) {
+                    finalTranscript = (finalTranscript + added).trim() + ' ';
+                    document.getElementById('log-input').value = finalTranscript;
+                }
             };
 
             rec.onerror = (event) => {
-                console.warn('Speech error:', event.error);
                 if (event.error === 'not-allowed') {
                     stopRecording();
-                    alert('دسترسی به میکروفون مسدود است. در تنظیمات مرورگر اجازه دسترسی بدهید.');
+                    alert('دسترسی میکروفون مسدود است.');
                 }
             };
 
             rec.onend = () => {
-                // شروع مجدد خودکار تا وقتی خود کاربر دکمه توقف را نزده باشد
                 if (isRecording) {
                     try { rec.start(); } catch (e) {}
                 }
@@ -375,19 +415,17 @@
                     alert('مرورگر شما از تبدیل گفتار به متن پشتیبانی نمی‌کند. از Chrome استفاده کنید.');
                     return;
                 }
-                finalTranscript = document.getElementById('log-input').value ? document.getElementById('log-input').value.trim() + ' ' : '';
+                const currentVal = document.getElementById('log-input').value.trim();
+                finalTranscript = currentVal ? currentVal + ' ' : '';
                 isRecording = true;
                 try {
                     recognition.start();
-                    const btn = document.getElementById('mic-btn');
-                    btn.classList.add('bg-red-50', 'text-red-700', 'recording-pulse');
+                    document.getElementById('mic-btn').classList.add('bg-rose-950', 'border-rose-700', 'recording-pulse');
                     document.getElementById('mic-text').textContent = 'توقف ضبط';
-                    const status = document.getElementById('mic-status');
-                    status.textContent = 'در حال گوش دادن پیوسته... تا وقتی «توقف ضبط» را نزنید، ضبط ادامه دارد.';
-                    status.classList.remove('hidden');
-                } catch (e) {
-                    isRecording = false;
-                }
+                    const st = document.getElementById('mic-status');
+                    st.textContent = 'در حال ضبط... (هر جمله پس از مکث کوتاه، بدون تکرار اضافه می‌شود)';
+                    st.classList.remove('hidden');
+                } catch (e) { isRecording = false; }
             } else {
                 stopRecording();
             }
@@ -395,25 +433,23 @@
 
         function stopRecording() {
             isRecording = false;
-            if (recognition) {
-                try { recognition.stop(); } catch (e) {}
-            }
-            const btn = document.getElementById('mic-btn');
-            btn.classList.remove('bg-red-50', 'text-red-700', 'recording-pulse');
+            if (recognition) { try { recognition.stop(); } catch (e) {} }
+            document.getElementById('mic-btn').classList.remove('bg-rose-950', 'border-rose-700', 'recording-pulse');
             document.getElementById('mic-text').textContent = 'ضبط صوتی';
             document.getElementById('mic-status').classList.add('hidden');
         }
 
-        // ==================== فراخوانی Gemini API ====================
-        async function callGemini(prompt, systemInstruction = '', jsonMode = false) {
-            if (!settings.apiKey) throw new Error('API_KEY_MISSING');
+        // ==================== فراخوانی هوشمند Gemini API ====================
+        async function callGemini(prompt, systemInstruction = '', jsonMode = false, overrideKey = null, overrideModel = null) {
+            const apiKey = (overrideKey ?? settings.apiKey).trim();
+            const model = overrideModel ?? settings.model;
+            if (!apiKey) throw new Error('کلید API وارد نشده است.');
 
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/${settings.model}:generateContent?key=${settings.apiKey}`;
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
             const body = {
                 contents: [{ role: 'user', parts: [{ text: prompt }] }],
                 generationConfig: {}
             };
-
             if (systemInstruction) {
                 body.systemInstruction = { parts: [{ text: systemInstruction }] };
             }
@@ -429,49 +465,51 @@
 
             if (!res.ok) {
                 const errData = await res.json().catch(() => ({}));
-                throw new Error(errData?.error?.message || `خطای سرور: ${res.status}`);
+                throw new Error(errData?.error?.message || `کد خطای سرور: ${res.status}`);
             }
 
             const data = await res.json();
             return data.candidates?.[0]?.content?.parts?.[0]?.text || '';
         }
 
-        async function analyzeTextWithAI(text) {
-            const systemPrompt = `تو یک روانشناس رفتاری مسلط به مدل ABC (درمان شناختی-رفتاری CBT) و رویکرد ACT (درمان مبتنی بر پذیرش و تعهد) هستی.
-وظیفه تو تحلیل دقیق، رک، بدون تعارف و علمی یک لاگ رفتاری روزانه به زبان فارسی است.
-
-قوانین اکید:
-1. هیچ نمره یا امتیاز عددی تولید نکن.
-2. از برچسب‌های سطحی مثل «تکانشی» یا «آگاهانه» استفاده نکن.
-3. اگر کاربر یک محدودیت محیطی را با تغییر برنامه یا حل مسئله تبدیل به فرصت کرده است، آن را کاملاً «toward» (حرکت به سمت ارزش‌ها) تشخیص بده.
-4. خروجی باید دقیقاً یک JSON معتبر با این ساختار باشد:
-{
-  "a": "پیش‌زمینه و محرک دقیق (Antecedent)",
-  "b": "رفتار و واکنش انجام‌شده (Behavior)",
-  "c": "پیامد واقعی و کوتاه‌مدت/بلندمدت (Consequence)",
-  "direction": "toward" | "away" | "neutral",
-  "insight": "تحلیل رک، دقیق و بدون تعارف از نقطه قوت یا نقطه قابل بهبود و چرایی آن"
-}`;
-
-            const raw = await callGemini(`لاگ کاربر:\n"${text}"`, systemPrompt, true);
-            return JSON.parse(raw);
+        function extractJsonSafe(text) {
+            const cleaned = text.replace(/```json/gi, '').replace(/```/g, '').trim();
+            return JSON.parse(cleaned);
         }
 
-        // ==================== ثبت لاگ جدید ====================
+        async function analyzeTextWithAI(text) {
+            const systemPrompt = `تو یک روانشناس رفتاری مسلط به مدل ABC (درمان شناختی-رفتاری CBT) و رویکرد ACT هستی.
+وظیفه تو تحلیل دقیق، رک، بدون تعارف و علمی یک لاگ رفتاری روزانه به زبان فارسی است.
+اگر کاربر محدودیتی را با تغییر برنامه هوشمندانه به فرصت تبدیل کرده، آن را toward تشخیص بده.
+فقط یک JSON معتبر با این کلیدها برگردان:
+{
+  "a": "پیش‌زمینه و محرک دقیق",
+  "b": "رفتار و واکنش انجام‌شده",
+  "c": "پیامد واقعی",
+  "direction": "toward" | "away" | "neutral",
+  "insight": "تحلیل رک، دقیق و علمی از نقطه قوت یا نقطه قابل بهبود و چرایی آن"
+}`;
+            const raw = await callGemini(`لاگ کاربر:\n"${text}"`, systemPrompt, true);
+            return extractJsonSafe(raw);
+        }
+
+        // ==================== ثبت و تحلیل لاگ ====================
         async function submitLog() {
             stopRecording();
             const input = document.getElementById('log-input');
+            const errBox = document.getElementById('log-error-box');
+            errBox.classList.add('hidden');
+
             const text = input.value.trim();
             if (!text) return;
 
             const btn = document.getElementById('submit-log-btn');
-            const originalText = btn.innerHTML;
             btn.disabled = true;
-            btn.innerHTML = '<span>در حال ثبت و تحلیل...</span>';
+            btn.textContent = 'در حال تحلیل و ذخیره...';
 
             const newLog = {
                 id: Date.now().toString(),
-                date: document.getElementById('date-picker').value,
+                date: selectedDate,
                 time: getCurrentTimeStr(),
                 text,
                 analysis: null
@@ -481,9 +519,12 @@
                 try {
                     newLog.analysis = await analyzeTextWithAI(text);
                 } catch (err) {
-                    console.error(err);
-                    alert('لاگ ذخیره شد، اما تحلیل هوشمند انجام نشد: ' + err.message);
+                    errBox.textContent = 'لاگ ذخیره شد اما تحلیل انجام نشد. دلیل: ' + err.message + ' (از بخش تنظیمات دکمه تست اتصال را بزنید یا وضعیت VPN را بررسی کنید).';
+                    errBox.classList.remove('hidden');
                 }
+            } else {
+                errBox.textContent = 'کلید API تنظیم نشده است؛ لاگ بدون تحلیل ذخیره شد.';
+                errBox.classList.remove('hidden');
             }
 
             logs.push(newLog);
@@ -494,321 +535,3 @@
             renderStats();
 
             btn.disabled = false;
-            btn.innerHTML = originalText;
-        }
-
-        async function analyzeAllUnanalyzed() {
-            if (!settings.apiKey) { openSettingsModal(); return; }
-            const selectedDate = document.getElementById('date-picker').value;
-            const targets = logs.filter(l => l.date === selectedDate && !l.analysis);
-            if (!targets.length) return;
-
-            const btn = document.getElementById('btn-reanalyze-day');
-            btn.textContent = 'در حال تحلیل...';
-            btn.disabled = true;
-
-            for (const log of targets) {
-                try {
-                    log.analysis = await analyzeTextWithAI(log.text);
-                } catch (e) {
-                    console.error(e);
-                }
-            }
-            saveLogs();
-            renderLogs();
-            renderStats();
-            btn.disabled = false;
-            btn.textContent = 'تحلیل موارد تحلیل‌نشده';
-        }
-
-        // ==================== رندر لاگ‌ها ====================
-        function getDirectionBadge(dir) {
-            if (dir === 'toward') {
-                return `<span class="text-[11px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold">حرکت به سمت ارزش‌ها</span>`;
-            }
-            if (dir === 'away') {
-                return `<span class="text-[11px] bg-rose-100 text-rose-800 px-2 py-0.5 rounded-full font-bold">حرکت دور از ارزش‌ها / اجتناب</span>`;
-            }
-            return `<span class="text-[11px] bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full font-medium">مشاهده توصیفی</span>`;
-        }
-
-        function renderLogs() {
-            const selectedDate = document.getElementById('date-picker').value;
-            const container = document.getElementById('logs-container');
-            const filtered = logs.filter(l => l.date === selectedDate).sort((a, b) => (a.time < b.time ? 1 : -1));
-
-            document.getElementById('logs-count').textContent = filtered.length;
-            const hasUnanalyzed = filtered.some(l => !l.analysis);
-            document.getElementById('btn-reanalyze-day').classList.toggle('hidden', !hasUnanalyzed);
-
-            if (filtered.length === 0) {
-                container.innerHTML = `<div class="text-center text-xs text-slate-400 py-8 bg-white rounded-2xl border border-dashed border-slate-200">هیچ لاگی برای این تاریخ ثبت نشده است.</div>`;
-                return;
-            }
-
-            container.innerHTML = filtered.map(log => {
-                const a = log.analysis;
-                return `
-                <article class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
-                    <div class="flex items-start justify-between gap-2">
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <span class="text-xs font-mono bg-slate-100 text-slate-600 px-2 py-0.5 rounded-lg">${log.time}</span>
-                            ${a ? getDirectionBadge(a.direction) : `<span class="text-[11px] bg-amber-50 text-amber-700 px-2 py-0.5 rounded-full">بدون تحلیل</span>`}
-                        </div>
-                        <div class="flex items-center gap-1 shrink-0">
-                            <button onclick="openEditModal('${log.id}')" class="text-xs text-slate-500 hover:text-teal-700 px-2 py-1 rounded-lg hover:bg-slate-50">ویرایش</button>
-                            <button onclick="deleteLog('${log.id}')" class="text-xs text-slate-400 hover:text-rose-600 px-2 py-1 rounded-lg hover:bg-rose-50">حذف</button>
-                        </div>
-                    </div>
-
-                    <p class="text-sm text-slate-800 leading-relaxed whitespace-pre-wrap">${escapeHtml(log.text)}</p>
-
-                    ${a ? `
-                    <div class="bg-slate-50 rounded-xl p-3 text-xs space-y-1.5 border border-slate-100">
-                        <div><strong class="text-slate-700">A (پیش‌زمینه):</strong> <span class="text-slate-600">${escapeHtml(a.a)}</span></div>
-                        <div><strong class="text-slate-700">B (رفتار):</strong> <span class="text-slate-600">${escapeHtml(a.b)}</span></div>
-                        <div><strong class="text-slate-700">C (پیامد):</strong> <span class="text-slate-600">${escapeHtml(a.c)}</span></div>
-                        <div class="pt-1.5 mt-1.5 border-t border-slate-200 leading-relaxed">
-                            <strong class="text-teal-800">تحلیل:</strong> <span class="text-slate-700">${escapeHtml(a.insight)}</span>
-                        </div>
-                    </div>` : ''}
-                </article>`;
-            }).join('');
-        }
-
-        function deleteLog(id) {
-            if (!confirm('این لاگ حذف شود؟')) return;
-            logs = logs.filter(l => l.id !== id);
-            saveLogs();
-            renderLogs();
-            renderStats();
-        }
-
-        // ==================== ویرایش لاگ و تحلیل ====================
-        function openEditModal(id) {
-            const log = logs.find(l => l.id === id);
-            if (!log) return;
-            document.getElementById('edit-id').value = log.id;
-            document.getElementById('edit-date').value = log.date;
-            document.getElementById('edit-time').value = log.time;
-            document.getElementById('edit-text').value = log.text;
-            document.getElementById('edit-direction').value = log.analysis?.direction || 'neutral';
-            document.getElementById('edit-a').value = log.analysis?.a || '';
-            document.getElementById('edit-b').value = log.analysis?.b || '';
-            document.getElementById('edit-c').value = log.analysis?.c || '';
-            document.getElementById('edit-insight').value = log.analysis?.insight || '';
-            document.getElementById('edit-modal').classList.remove('hidden');
-        }
-
-        function closeEditModal() {
-            document.getElementById('edit-modal').classList.add('hidden');
-        }
-
-        async function reanalyzeFromModal() {
-            if (!settings.apiKey) { alert('ابتدا کلید API را در تنظیمات وارد کنید.'); return; }
-            const text = document.getElementById('edit-text').value.trim();
-            if (!text) return;
-            const btn = document.getElementById('btn-modal-reanalyze');
-            btn.textContent = 'در حال تحلیل...';
-            btn.disabled = true;
-            try {
-                const a = await analyzeTextWithAI(text);
-                document.getElementById('edit-direction').value = a.direction || 'neutral';
-                document.getElementById('edit-a').value = a.a || '';
-                document.getElementById('edit-b').value = a.b || '';
-                document.getElementById('edit-c').value = a.c || '';
-                document.getElementById('edit-insight').value = a.insight || '';
-            } catch (e) {
-                alert('خطا در تحلیل مجدد: ' + e.message);
-            }
-            btn.textContent = 'تحلیل مجدد با هوش مصنوعی';
-            btn.disabled = false;
-        }
-
-        function saveEditedLog() {
-            const id = document.getElementById('edit-id').value;
-            const idx = logs.findIndex(l => l.id === id);
-            if (idx === -1) return;
-
-            logs[idx].date = document.getElementById('edit-date').value;
-            logs[idx].time = document.getElementById('edit-time').value;
-            logs[idx].text = document.getElementById('edit-text').value.trim();
-            logs[idx].analysis = {
-                direction: document.getElementById('edit-direction').value,
-                a: document.getElementById('edit-a').value.trim(),
-                b: document.getElementById('edit-b').value.trim(),
-                c: document.getElementById('edit-c').value.trim(),
-                insight: document.getElementById('edit-insight').value.trim()
-            };
-
-            saveLogs();
-            closeEditModal();
-            renderLogs();
-            renderStats();
-        }
-
-        // ==================== آمار و الگوها ====================
-        function renderStats() {
-            let toward = 0, away = 0;
-            logs.forEach(l => {
-                if (l.analysis?.direction === 'toward') toward++;
-                if (l.analysis?.direction === 'away') away++;
-            });
-            document.getElementById('stat-toward').textContent = toward;
-            document.getElementById('stat-away').textContent = away;
-        }
-
-        async function generatePatternReport() {
-            if (!settings.apiKey) { openSettingsModal(); return; }
-            if (logs.length === 0) {
-                alert('هنوز لاگی ثبت نشده است.');
-                return;
-            }
-            const btn = document.getElementById('btn-pattern');
-            const out = document.getElementById('pattern-output');
-            btn.disabled = true;
-            btn.textContent = 'در حال تحلیل...';
-            out.textContent = 'در حال بررسی الگوهای پنهان بین تمام لاگ‌ها...';
-
-            const logsContext = logs.slice(-50).map(l => `[${l.date} ${l.time}] (${l.analysis?.direction || 'نامشخص'}): ${l.text}`).join('\n');
-            const systemPrompt = `تو یک تحلیلگر رفتار و مربی خودشناسی بر پایه ABC + ACT هستی.
-لحنت کاملاً رک، دقیق، بدون تعارف و بدون شعارزدگی است.
-هیچ نمره یا امتیاز عددی نده. فقط بر اساس داده‌های واقعی کاربر:
-1. الگوهای تکراری و زنجیره علت و معلول (Triggers) را کشف کن.
-2. نقاط قوت واقعی (حرکت به سمت ارزش‌ها) را بشکاف.
-3. نقاط قابل بهبود و اجتناب‌های رفتاری را صریح نام ببر.
-4. در نهایت یک یا دو اقدام کوچک و کاملاً عملی (Micro-Action) پیشنهاد بده.`;
-
-            try {
-                const res = await callGemini(`این لاگ‌های ثبت‌شده کاربر است:\n${logsContext}\n\nلطفاً گزارش تحلیلی الگوها را بنویس.`, systemPrompt, false);
-                out.textContent = res;
-            } catch (e) {
-                out.textContent = 'خطا در تولید گزارش: ' + e.message;
-            }
-            btn.disabled = false;
-            btn.textContent = 'تولید گزارش';
-        }
-
-        // ==================== مربی هوشمند (چت) ====================
-        function renderChat() {
-            const container = document.getElementById('chat-messages');
-            if (chatHistory.length === 0) {
-                container.innerHTML = `<div class="text-center text-xs text-slate-400 py-6">سوال خود را درباره رفتارها، عادت‌ها، روزهای گذشته یا الگوهای خودشناسی‌تان بپرسید.</div>`;
-                return;
-            }
-            container.innerHTML = chatHistory.map(m => `
-                <div class="flex ${m.role === 'user' ? 'justify-start' : 'justify-end'}">
-                    <div class="max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed whitespace-pre-wrap ${m.role === 'user' ? 'bg-teal-700 text-white' : 'bg-slate-100 text-slate-800 border border-slate-200'}">
-                        ${escapeHtml(m.text)}
-                    </div>
-                </div>
-            `).join('');
-            container.scrollTop = container.scrollHeight;
-        }
-
-        async function sendChatMessage() {
-            if (!settings.apiKey) { openSettingsModal(); return; }
-            const input = document.getElementById('chat-input');
-            const text = input.value.trim();
-            if (!text) return;
-
-            const btn = document.getElementById('send-chat-btn');
-            input.value = '';
-            chatHistory.push({ role: 'user', text });
-            saveChat();
-            renderChat();
-
-            btn.disabled = true;
-            btn.textContent = '...';
-
-            const logsContext = logs.slice(-60).map(l => `[${l.date} ${l.time}] (${l.analysis?.direction || 'نامشخص'}): ${l.text}`).join('\n');
-            const historyContext = chatHistory.slice(-8).map(m => `${m.role === 'user' ? 'کاربر' : 'مربی'}: ${m.text}`).join('\n');
-
-            const systemPrompt = `تو یک مربی خودشناسی و تحلیلگر رفتار مسلط به مدل ABC (CBT) و ACT هستی.
-لحن تو همیشه و بدون استثنا تحلیلگر، رک، دقیق، بدون تعارف و بدون شعارهای انگیزشی سطحی است.
-هیچ نمره عددی نده و از برچسب‌های «آگاهانه/تکانشی» استفاده نکن.
-پاسخ را مستقیم با استناد به لاگ‌های واقعی کاربر و ارتباط بین روزهای مختلف بنویس.`;
-
-            const prompt = `لاگ‌های کاربر:\n${logsContext || 'هنوز لاگی ثبت نشده'}\n\nتاریخچه گفتگوی اخیر:\n${historyContext}\n\nپاسخ عمیق، رک و تحلیلی به آخرین پیام کاربر بده.`;
-
-            try {
-                const reply = await callGemini(prompt, systemPrompt, false);
-                chatHistory.push({ role: 'model', text: reply });
-            } catch (e) {
-                chatHistory.push({ role: 'model', text: 'خطا در اتصال به هوش مصنوعی: ' + e.message });
-            }
-
-            saveChat();
-            renderChat();
-            btn.disabled = false;
-            btn.textContent = 'ارسال';
-        }
-
-        function clearChat() {
-            if (!confirm('تاریخچه گفتگو پاک شود؟')) return;
-            chatHistory = [];
-            saveChat();
-            renderChat();
-        }
-
-        // ==================== تنظیمات و بکاپ ====================
-        function openSettingsModal() {
-            document.getElementById('api-key-input').value = settings.apiKey || '';
-            document.getElementById('model-select').value = settings.model || 'gemini-2.5-flash';
-            document.getElementById('settings-modal').classList.remove('hidden');
-        }
-
-        function closeSettingsModal() {
-            document.getElementById('settings-modal').classList.add('hidden');
-        }
-
-        function saveSettings() {
-            settings.apiKey = document.getElementById('api-key-input').value.trim();
-            settings.model = document.getElementById('model-select').value;
-            localStorage.setItem(STORAGE_SETTINGS, JSON.stringify(settings));
-            checkApiWarning();
-            closeSettingsModal();
-        }
-
-        function exportData() {
-            const payload = { logs, exportedAt: new Date().toISOString() };
-            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `ayeneh-backup-${getTodayStr()}.json`;
-            a.click();
-            URL.revokeObjectURL(url);
-        }
-
-        function importData(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                try {
-                    const data = JSON.parse(e.target.result);
-                    if (Array.isArray(data.logs)) {
-                        logs = data.logs;
-                        saveLogs();
-                        renderLogs();
-                        renderStats();
-                        alert('بکاپ با موفقیت بازیابی شد.');
-                        closeSettingsModal();
-                    } else {
-                        alert('فرمت فایل بکاپ نامعتبر است.');
-                    }
-                } catch (err) {
-                    alert('خطا در خواندن فایل: ' + err.message);
-                }
-            };
-            reader.readAsText(file);
-        }
-
-        function escapeHtml(str) {
-            if (!str) return '';
-            return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-        }
-    </script>
-</body>
-</html>
