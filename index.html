@@ -29,10 +29,6 @@
         ::-webkit-scrollbar { width: 5px; height: 5px; }
         ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
         ::-webkit-scrollbar-track { background: #0f172a; }
-        input[type="date"]::-webkit-calendar-picker-indicator {
-            filter: invert(1);
-            opacity: 0.7;
-        }
     </style>
 </head>
 <body class="pb-20 min-h-screen">
@@ -51,7 +47,6 @@
                 </svg>
             </button>
         </div>
-        <!-- تب‌ها -->
         <nav class="max-w-2xl mx-auto flex text-sm text-slate-400">
             <button onclick="switchTab('logs')" id="tab-logs" class="flex-1 py-3 text-center tab-active transition">لاگ‌های روزانه</button>
             <button onclick="switchTab('summary')" id="tab-summary" class="flex-1 py-3 text-center transition">خلاصه و الگوها</button>
@@ -69,7 +64,7 @@
 
         <!-- ==================== تب ۱: لاگ‌های روزانه ==================== -->
         <section id="view-logs">
-            <!-- نوار تاریخ: فقط نمایش شمسی + دکمه امروز + انتخاب تاریخ -->
+            <!-- نوار تاریخ کاملاً شمسی -->
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 mb-4 flex items-center justify-between gap-3 flex-wrap">
                 <div>
                     <div class="text-[11px] text-slate-400 mb-0.5">تاریخ انتخاب‌شده:</div>
@@ -77,7 +72,12 @@
                 </div>
                 <div class="flex items-center gap-2">
                     <button onclick="goToToday()" class="px-3 py-1.5 rounded-xl bg-teal-950 hover:bg-teal-900 text-teal-300 border border-teal-800 text-xs font-bold transition">امروز</button>
-                    <input type="date" id="date-picker" onchange="onDatePick()" class="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-teal-500" title="انتخاب تاریخ">
+                    <button onclick="openJalaliPicker('main')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold transition flex items-center gap-1.5">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-teal-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                        <span>انتخاب تاریخ</span>
+                    </button>
                 </div>
             </div>
 
@@ -157,6 +157,25 @@
 
     </main>
 
+    <!-- ==================== مودال تقویم شمسی اختصاصی ==================== -->
+    <div id="jalali-picker-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-[60] hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-xs w-full p-4 shadow-2xl">
+            <div class="flex items-center justify-between mb-3">
+                <button onclick="shiftPickerMonth(-1)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs">ماه قبل</button>
+                <div id="picker-month-title" class="text-sm font-bold text-teal-400"></div>
+                <button onclick="shiftPickerMonth(1)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs">ماه بعد</button>
+            </div>
+            <div class="grid grid-cols-7 gap-1 text-center text-[11px] text-slate-400 mb-2 font-semibold">
+                <div>ش</div><div>ی</div><div>د</div><div>س</div><div>چ</div><div>پ</div><div>ج</div>
+            </div>
+            <div id="picker-days-grid" class="grid grid-cols-7 gap-1 text-center text-xs"></div>
+            <div class="flex items-center justify-between mt-4 pt-3 border-t border-slate-800">
+                <button onclick="pickTodayInModal()" class="text-xs text-teal-400 hover:text-teal-300 font-bold">رفتن به امروز</button>
+                <button onclick="closeJalaliPicker()" class="px-3 py-1 rounded-lg bg-slate-800 text-slate-300 text-xs">بستن</button>
+            </div>
+        </div>
+    </div>
+
     <!-- ==================== مودال تنظیمات ==================== -->
     <div id="settings-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
         <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
@@ -168,23 +187,23 @@
             <div>
                 <label class="block text-xs font-bold text-slate-300 mb-1.5">کلید Google Gemini API</label>
                 <input type="password" id="api-key-input" dir="ltr" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-teal-500" placeholder="AIzaSy...">
-                <p class="text-[11px] text-slate-500 mt-1">کلید را از aistudio.google.com بگیرید و فقط همین‌جا ذخیره کنید.</p>
+                <p class="text-[11px] text-slate-500 mt-1">کلید را بدون فاصله اضافی از aistudio.google.com کپی کنید.</p>
             </div>
 
             <div>
-                <label class="block text-xs font-bold text-slate-300 mb-1.5">مدل هوش مصنوعی</label>
+                <label class="block text-xs font-bold text-slate-300 mb-1.5">مدل هوش مصنوعی فعال</label>
                 <select id="model-select" dir="ltr" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-teal-500">
-                    <option value="gemini-2.0-flash">gemini-2.0-flash (پیشنهادی و پایدار)</option>
+                    <option value="gemini-2.0-flash">gemini-2.0-flash</option>
                     <option value="gemini-2.5-flash">gemini-2.5-flash</option>
                     <option value="gemini-1.5-flash">gemini-1.5-flash</option>
                 </select>
             </div>
 
             <div class="flex gap-2">
-                <button onclick="testConnection()" id="btn-test-api" class="flex-1 bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 py-2.5 rounded-xl text-xs font-bold transition">تست اتصال</button>
+                <button onclick="testAndDiscoverModels()" id="btn-test-api" class="flex-1 bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 py-2.5 rounded-xl text-xs font-bold transition">تست اتصال و کشف مدل‌ها</button>
                 <button onclick="saveSettings()" class="flex-1 bg-teal-600 hover:bg-teal-500 text-white py-2.5 rounded-xl text-xs font-bold transition">ذخیره تنظیمات</button>
             </div>
-            <div id="api-test-result" class="hidden text-xs p-2.5 rounded-xl border"></div>
+            <div id="api-test-result" class="hidden text-xs p-3 rounded-xl border leading-relaxed whitespace-pre-wrap break-words"></div>
 
             <hr class="border-slate-800">
 
@@ -209,11 +228,12 @@
                 <button onclick="closeEditModal()" class="text-slate-400 hover:text-white text-2xl leading-none">&times;</button>
             </div>
             <input type="hidden" id="edit-id">
+            <input type="hidden" id="edit-date-iso">
 
             <div class="grid grid-cols-2 gap-2">
                 <div>
-                    <label class="block text-xs text-slate-400 mb-1">تاریخ</label>
-                    <input type="date" id="edit-date" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-sm text-slate-200">
+                    <label class="block text-xs text-slate-400 mb-1">تاریخ (شمسی)</label>
+                    <button onclick="openJalaliPicker('edit')" id="edit-date-jalali-btn" class="w-full text-right bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-teal-400 font-bold"></button>
                 </div>
                 <div>
                     <label class="block text-xs text-slate-400 mb-1">ساعت</label>
@@ -267,6 +287,136 @@
     </div>
 
     <script>
+        // ==================== تبدیل دقیق تاریخ میلادی <-> شمسی ====================
+        const JALALI_MONTHS = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
+
+        function gregorianToJalali(gy, gm, gd) {
+            const g_d_m = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+            let gy2 = (gm > 2) ? (gy + 1) : gy;
+            let days = 355666 + (365 * gy) + Math.floor((gy2 + 3) / 4) - Math.floor((gy2 + 99) / 100) + Math.floor((gy2 + 399) / 400) + gd + g_d_m[gm - 1];
+            let jy = -1595 + (33 * Math.floor(days / 12053));
+            days %= 12053;
+            jy += 4 * Math.floor(days / 1461);
+            days %= 1461;
+            if (days > 365) { jy += Math.floor((days - 1) / 365); days = (days - 1) % 365; }
+            let jm = (days < 186) ? 1 + Math.floor(days / 31) : 7 + Math.floor((days - 186) / 30);
+            let jd = 1 + ((days < 186) ? (days % 31) : ((days - 186) % 30));
+            return [jy, jm, jd];
+        }
+
+        function jalaliToGregorian(jy, jm, jd) {
+            jy += 1595;
+            let days = -355668 + (365 * jy) + (Math.floor(jy / 33) * 8) + Math.floor(((jy % 33) + 3) / 4) + jd + ((jm < 7) ? (jm - 1) * 31 : ((jm - 7) * 30) + 186);
+            let gy = 400 * Math.floor(days / 146097);
+            days %= 146097;
+            if (days > 36524) { gy += 100 * Math.floor(--days / 36524); days %= 36524; if (days >= 365) days++; }
+            gy += 4 * Math.floor(days / 1461);
+            days %= 1461;
+            if (days > 365) { gy += Math.floor((days - 1) / 365); days = (days - 1) % 365; }
+            let gd = days + 1;
+            const sal_a = [0, 31, ((gy % 4 === 0 && gy % 100 !== 0) || (gy % 400 === 0)) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+            let gm = 0;
+            for (gm = 0; gm < 13 && gd > sal_a[gm]; gm++) gd -= sal_a[gm];
+            return [gy, gm, gd];
+        }
+
+        function isJalaliLeap(jy) {
+            const mod = (jy + 38) * 31 % 128;
+            return mod < 31;
+        }
+
+        function jalaliMonthLength(jy, jm) {
+            if (jm <= 6) return 31;
+            if (jm <= 11) return 30;
+            return isJalaliLeap(jy) ? 30 : 29;
+        }
+
+        function isoToJalaliArray(iso) {
+            const [y, m, d] = iso.split('-').map(Number);
+            return gregorianToJalali(y, m, d);
+        }
+
+        function jalaliToIso(jy, jm, jd) {
+            const [gy, gm, gd] = jalaliToGregorian(jy, jm, jd);
+            return `${gy}-${String(gm).padStart(2, '0')}-${String(gd).padStart(2, '0')}`;
+        }
+
+        function formatJalali(isoDateStr) {
+            const d = new Date(isoDateStr + 'T12:00:00');
+            return new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
+                weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+            }).format(d);
+        }
+
+        // ==================== تقویم پاپ‌آپ شمسی ====================
+        let pickerTarget = 'main';
+        let pickerYear = 1405;
+        let pickerMonth = 9;
+
+        function openJalaliPicker(target) {
+            pickerTarget = target;
+            const refIso = target === 'edit' ? (document.getElementById('edit-date-iso').value || getTodayStr()) : currentDateStr;
+            const [jy, jm] = isoToJalaliArray(refIso);
+            pickerYear = jy;
+            pickerMonth = jm;
+            renderJalaliPicker();
+            document.getElementById('jalali-picker-modal').classList.remove('hidden');
+        }
+
+        function closeJalaliPicker() {
+            document.getElementById('jalali-picker-modal').classList.add('hidden');
+        }
+
+        function shiftPickerMonth(delta) {
+            pickerMonth += delta;
+            if (pickerMonth > 12) { pickerMonth = 1; pickerYear++; }
+            if (pickerMonth < 1) { pickerMonth = 12; pickerYear--; }
+            renderJalaliPicker();
+        }
+
+        function renderJalaliPicker() {
+            document.getElementById('picker-month-title').textContent = `${JALALI_MONTHS[pickerMonth - 1]} ${pickerYear.toLocaleString('fa-IR', {useGrouping:false})}`;
+            const grid = document.getElementById('picker-days-grid');
+            const daysInMonth = jalaliMonthLength(pickerYear, pickerMonth);
+            const firstDayIso = jalaliToIso(pickerYear, pickerMonth, 1);
+            // تبدیل روز هفته میلادی (0=یکشنبه ... 6=شنبه) به شمسی (0=شنبه ... 6=جمعه)
+            const jsDay = new Date(firstDayIso + 'T12:00:00').getDay();
+            const startOffset = (jsDay + 1) % 7;
+
+            const todayIso = getTodayStr();
+            const selectedIso = pickerTarget === 'edit' ? document.getElementById('edit-date-iso').value : currentDateStr;
+
+            let html = '';
+            for (let i = 0; i < startOffset; i++) html += `<div></div>`;
+            for (let d = 1; d <= daysInMonth; d++) {
+                const iso = jalaliToIso(pickerYear, pickerMonth, d);
+                const isSelected = iso === selectedIso;
+                const isToday = iso === todayIso;
+                let cls = 'py-2 rounded-lg cursor-pointer transition font-medium ';
+                if (isSelected) cls += 'bg-teal-600 text-white font-bold';
+                else if (isToday) cls += 'bg-teal-950 text-teal-300 border border-teal-700';
+                else cls += 'hover:bg-slate-800 text-slate-200';
+                html += `<button onclick="selectJalaliDay('${iso}')" class="${cls}">${d.toLocaleString('fa-IR')}</button>`;
+            }
+            grid.innerHTML = html;
+        }
+
+        function selectJalaliDay(iso) {
+            if (pickerTarget === 'edit') {
+                document.getElementById('edit-date-iso').value = iso;
+                document.getElementById('edit-date-jalali-btn').textContent = formatJalali(iso);
+            } else {
+                currentDateStr = iso;
+                updateDateDisplay();
+                renderLogs();
+            }
+            closeJalaliPicker();
+        }
+
+        function pickTodayInModal() {
+            selectJalaliDay(getTodayStr());
+        }
+
         // ==================== مدیریت داده‌ها ====================
         const STORAGE_LOGS = 'ayeneh_abc_act_logs_v1';
         const STORAGE_SETTINGS = 'ayeneh_settings_v2';
@@ -276,18 +426,9 @@
         let settings = JSON.parse(localStorage.getItem(STORAGE_SETTINGS) || '{"apiKey":"","model":"gemini-2.0-flash"}');
         let chatHistory = JSON.parse(localStorage.getItem(STORAGE_CHAT) || '[]');
 
-        if (!settings.apiKey) {
-            const oldSettings = JSON.parse(localStorage.getItem('ayeneh_settings_v1') || '{}');
-            if (oldSettings.apiKey) {
-                settings.apiKey = oldSettings.apiKey;
-                localStorage.setItem(STORAGE_SETTINGS, JSON.stringify(settings));
-            }
-        }
-
         function saveLogs() { localStorage.setItem(STORAGE_LOGS, JSON.stringify(logs)); }
         function saveChat() { localStorage.setItem(STORAGE_CHAT, JSON.stringify(chatHistory)); }
 
-        // ==================== تاریخ شمسی ====================
         function getTodayStr() {
             const d = new Date();
             const offset = d.getTimezoneOffset() * 60000;
@@ -296,27 +437,8 @@
 
         let currentDateStr = getTodayStr();
 
-        function formatJalali(isoDateStr) {
-            const d = new Date(isoDateStr + 'T12:00:00');
-            return new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
-                weekday: 'long',
-                day: 'numeric',
-                month: 'long',
-                year: 'numeric'
-            }).format(d);
-        }
-
         function updateDateDisplay() {
             document.getElementById('jalali-date-display').textContent = formatJalali(currentDateStr);
-            document.getElementById('date-picker').value = currentDateStr;
-        }
-
-        function onDatePick() {
-            const val = document.getElementById('date-picker').value;
-            if (!val) return;
-            currentDateStr = val;
-            updateDateDisplay();
-            renderLogs();
         }
 
         function goToToday() {
@@ -363,7 +485,7 @@
             const rec = new SpeechRecognition();
             rec.lang = 'fa-IR';
             rec.continuous = true;
-            rec.interimResults = false; // جلوگیری از تکرار کلمات در کروم اندروید
+            rec.interimResults = false;
 
             rec.onresult = (event) => {
                 const input = document.getElementById('log-input');
@@ -388,24 +510,16 @@
 
             rec.onend = () => {
                 if (isRecording) {
-                    setTimeout(() => {
-                        if (isRecording) {
-                            try { rec.start(); } catch (e) {}
-                        }
-                    }, 150);
+                    setTimeout(() => { if (isRecording) { try { rec.start(); } catch (e) {} } }, 150);
                 }
             };
-
             return rec;
         }
 
         function toggleRecording() {
             if (!isRecording) {
                 if (!recognition) recognition = initSpeechRecognition();
-                if (!recognition) {
-                    alert('مرورگر شما از تبدیل گفتار به متن پشتیبانی نمی‌کند.');
-                    return;
-                }
+                if (!recognition) { alert('مرورگر شما از تبدیل گفتار به متن پشتیبانی نمی‌کند.'); return; }
                 isRecording = true;
                 try {
                     recognition.start();
@@ -415,9 +529,7 @@
                     const status = document.getElementById('mic-status');
                     status.textContent = 'در حال گوش دادن... تا وقتی «توقف ضبط» را نزنید ادامه دارد.';
                     status.classList.remove('hidden');
-                } catch (e) {
-                    isRecording = false;
-                }
+                } catch (e) { isRecording = false; }
             } else {
                 stopRecording();
             }
@@ -425,29 +537,22 @@
 
         function stopRecording() {
             isRecording = false;
-            if (recognition) {
-                try { recognition.stop(); } catch (e) {}
-            }
+            if (recognition) { try { recognition.stop(); } catch (e) {} }
             const btn = document.getElementById('mic-btn');
             btn.classList.remove('bg-rose-950', 'text-rose-300', 'border-rose-700', 'recording-pulse');
             document.getElementById('mic-text').textContent = 'ضبط صوتی';
             document.getElementById('mic-status').classList.add('hidden');
         }
 
-        // ==================== فراخوانی ضدخطای Gemini API ====================
+        // ==================== فراخوانی Gemini API ====================
         async function callGemini(prompt, systemInstruction = '', apiKeyOverride = null, modelOverride = null) {
             const key = (apiKeyOverride !== null ? apiKeyOverride : settings.apiKey).trim();
-            const model = modelOverride || settings.model || 'gemini-2.0-flash';
+            const model = (modelOverride || settings.model || 'gemini-2.0-flash').replace(/^models\//, '');
             if (!key) throw new Error('کلید API وارد نشده است.');
 
             const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
-            const body = {
-                contents: [{ role: 'user', parts: [{ text: prompt }] }]
-            };
-
-            if (systemInstruction) {
-                body.systemInstruction = { parts: [{ text: systemInstruction }] };
-            }
+            const body = { contents: [{ role: 'user', parts: [{ text: prompt }] }] };
+            if (systemInstruction) body.systemInstruction = { parts: [{ text: systemInstruction }] };
 
             const res = await fetch(url, {
                 method: 'POST',
@@ -457,23 +562,20 @@
 
             if (!res.ok) {
                 const errData = await res.json().catch(() => ({}));
-                throw new Error(errData?.error?.message || `کد خطا: ${res.status}`);
+                throw new Error(`[${res.status}] ${errData?.error?.message || 'خطای نامشخص سرور'}`);
             }
 
             const data = await res.json();
             const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (!text) throw new Error('پاسخی از مدل دریافت نشد.');
+            if (!text) throw new Error('پاسخ خالی از مدل دریافت شد.');
             return text;
         }
 
         function extractJsonSafe(rawText) {
-            let cleaned = rawText.trim();
-            cleaned = cleaned.replace(/^```json\s*/i, '').replace(/^```\s*/, '').replace(/\s*```$/, '');
+            let cleaned = rawText.trim().replace(/^```json\s*/i, '').replace(/^```\s*/, '').replace(/\s*```$/, '');
             const start = cleaned.indexOf('{');
             const end = cleaned.lastIndexOf('}');
-            if (start !== -1 && end !== -1) {
-                cleaned = cleaned.slice(start, end + 1);
-            }
+            if (start !== -1 && end !== -1) cleaned = cleaned.slice(start, end + 1);
             return JSON.parse(cleaned);
         }
 
@@ -492,7 +594,6 @@
   "direction": "toward یا away یا neutral",
   "insight": "تحلیل رک، دقیق و بدون تعارف از نقطه قوت یا قابل بهبود و دلیل آن"
 }`;
-
             const raw = await callGemini(`لاگ کاربر:\n"${text}"`, systemPrompt);
             const parsed = extractJsonSafe(raw);
             const d = String(parsed.direction || '').toLowerCase();
@@ -502,7 +603,66 @@
             return parsed;
         }
 
-        // ==================== ثبت لاگ جدید ====================
+        // ==================== تست اتصال و کشف مدل‌های فعال ====================
+        async function testAndDiscoverModels() {
+            const key = document.getElementById('api-key-input').value.trim();
+            const resBox = document.getElementById('api-test-result');
+            const btn = document.getElementById('btn-test-api');
+            const select = document.getElementById('model-select');
+
+            if (!key) {
+                resBox.className = 'text-xs p-3 rounded-xl border bg-rose-950/60 border-rose-700 text-rose-200';
+                resBox.textContent = 'لطفاً ابتدا کلید API را وارد کنید.';
+                resBox.classList.remove('hidden');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'در حال بررسی...';
+            resBox.classList.add('hidden');
+
+            try {
+                const listUrl = `[https://generativelanguage.googleapis.com/v1beta/models?key=$](https://generativelanguage.googleapis.com/v1beta/models?key=$){encodeURIComponent(key)}`;
+                const listRes = await fetch(listUrl);
+                if (!listRes.ok) {
+                    const errData = await listRes.json().catch(() => ({}));
+                    throw new Error(`خطای ListModels [${listRes.status}]: ${errData?.error?.message || 'کلید نامعتبر یا دسترسی محدود است.'}`);
+                }
+                const listData = await listRes.json();
+                const usable = (listData.models || [])
+                    .filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && m.name.includes('gemini'))
+                    .map(m => m.name.replace(/^models\//, ''));
+
+                if (!usable.length) throw new Error('هیچ مدل Gemini دارای generateContent روی این کلید فعال نیست.');
+
+                // اولویت‌بندی مدل‌های سریع و پایدار
+                usable.sort((a, b) => {
+                    const score = (n) => n.includes('2.5-flash') ? 0 : n.includes('2.0-flash') ? 1 : n.includes('flash') ? 2 : 3;
+                    return score(a) - score(b);
+                });
+
+                select.innerHTML = usable.map(m => `<option value="${m}">${m}</option>`).join('');
+                const chosen = usable[0];
+
+                await callGemini('فقط بگو: متصل شد', '', key, chosen);
+
+                settings.apiKey = key;
+                settings.model = chosen;
+                localStorage.setItem(STORAGE_SETTINGS, JSON.stringify(settings));
+                checkApiWarning();
+
+                resBox.className = 'text-xs p-3 rounded-xl border bg-emerald-950/60 border-emerald-700 text-emerald-200';
+                resBox.textContent = `اتصال موفق! ${usable.length} مدل فعال پیدا شد و مدل «${chosen}» خودکار انتخاب و ذخیره شد.`;
+            } catch (e) {
+                resBox.className = 'text-xs p-3 rounded-xl border bg-rose-950/60 border-rose-700 text-rose-200';
+                resBox.textContent = `خطای اتصال:\n${e.message}\n\nاگر خطای Failed to fetch می‌بینید، یعنی اینترنت/فیلترشکن ارتباط با generativelanguage.googleapis.com را مسدود کرده است.`;
+            }
+            resBox.classList.remove('hidden');
+            btn.disabled = false;
+            btn.textContent = 'تست اتصال و کشف مدل‌ها';
+        }
+
+        // ==================== ثبت و نمایش لاگ‌ها ====================
         async function submitLog() {
             stopRecording();
             const input = document.getElementById('log-input');
@@ -514,20 +674,13 @@
             btn.disabled = true;
             btn.innerHTML = '<span>در حال ثبت و تحلیل...</span>';
 
-            const newLog = {
-                id: Date.now().toString(),
-                date: currentDateStr,
-                time: getCurrentTimeStr(),
-                text,
-                analysis: null
-            };
+            const newLog = { id: Date.now().toString(), date: currentDateStr, time: getCurrentTimeStr(), text, analysis: null };
 
             if (settings.apiKey) {
                 try {
                     newLog.analysis = await analyzeTextWithAI(text);
                 } catch (err) {
-                    console.error(err);
-                    alert('خطا در تحلیل هوش مصنوعی:\n' + err.message + '\n\nلطفاً از تنظیمات، دکمه «تست اتصال» را بزنید.');
+                    alert('خطا در تحلیل هوش مصنوعی:\n' + err.message);
                 }
             }
 
@@ -536,7 +689,6 @@
             input.value = '';
             renderLogs();
             renderStats();
-
             btn.disabled = false;
             btn.innerHTML = originalText;
         }
@@ -545,55 +697,33 @@
             if (!settings.apiKey) { openSettingsModal(); return; }
             const targets = logs.filter(l => l.date === currentDateStr && !l.analysis);
             if (!targets.length) return;
-
             const btn = document.getElementById('btn-reanalyze-day');
-            btn.textContent = 'در حال تحلیل...';
-            btn.disabled = true;
-
-            let failedCount = 0;
-            let lastErr = '';
+            btn.textContent = 'در حال تحلیل...'; btn.disabled = true;
+            let failed = 0, lastErr = '';
             for (const log of targets) {
-                try {
-                    log.analysis = await analyzeTextWithAI(log.text);
-                } catch (e) {
-                    failedCount++;
-                    lastErr = e.message;
-                }
+                try { log.analysis = await analyzeTextWithAI(log.text); } catch (e) { failed++; lastErr = e.message; }
             }
-            saveLogs();
-            renderLogs();
-            renderStats();
-            btn.disabled = false;
-            btn.textContent = 'تحلیل موارد تحلیل‌نشده';
-            if (failedCount > 0) {
-                alert(`${failedCount} مورد تحلیل نشد. آخرین خطا:\n${lastErr}`);
-            }
+            saveLogs(); renderLogs(); renderStats();
+            btn.disabled = false; btn.textContent = 'تحلیل موارد تحلیل‌نشده';
+            if (failed > 0) alert(`${failed} مورد تحلیل نشد:\n${lastErr}`);
         }
 
-        // ==================== رندر لاگ‌ها ====================
         function getDirectionBadge(dir) {
-            if (dir === 'toward') {
-                return `<span class="text-[11px] bg-emerald-950 text-emerald-300 border border-emerald-800 px-2.5 py-0.5 rounded-full font-bold">حرکت به سمت ارزش‌ها</span>`;
-            }
-            if (dir === 'away') {
-                return `<span class="text-[11px] bg-rose-950 text-rose-300 border border-rose-800 px-2.5 py-0.5 rounded-full font-bold">حرکت دور از ارزش‌ها / اجتناب</span>`;
-            }
+            if (dir === 'toward') return `<span class="text-[11px] bg-emerald-950 text-emerald-300 border border-emerald-800 px-2.5 py-0.5 rounded-full font-bold">حرکت به سمت ارزش‌ها</span>`;
+            if (dir === 'away') return `<span class="text-[11px] bg-rose-950 text-rose-300 border border-rose-800 px-2.5 py-0.5 rounded-full font-bold">حرکت دور از ارزش‌ها / اجتناب</span>`;
             return `<span class="text-[11px] bg-slate-800 text-slate-300 border border-slate-700 px-2.5 py-0.5 rounded-full font-medium">مشاهده توصیفی</span>`;
         }
 
         function renderLogs() {
             const container = document.getElementById('logs-container');
             const filtered = logs.filter(l => l.date === currentDateStr).sort((a, b) => (a.time < b.time ? 1 : -1));
-
             document.getElementById('logs-count').textContent = filtered.length;
-            const hasUnanalyzed = filtered.some(l => !l.analysis);
-            document.getElementById('btn-reanalyze-day').classList.toggle('hidden', !hasUnanalyzed);
+            document.getElementById('btn-reanalyze-day').classList.toggle('hidden', !filtered.some(l => !l.analysis));
 
             if (filtered.length === 0) {
                 container.innerHTML = `<div class="text-center text-xs text-slate-500 py-8 bg-slate-900 rounded-2xl border border-dashed border-slate-800">هیچ لاگی برای این تاریخ ثبت نشده است.</div>`;
                 return;
             }
-
             container.innerHTML = filtered.map(log => {
                 const a = log.analysis;
                 return `
@@ -608,9 +738,7 @@
                             <button onclick="deleteLog('${log.id}')" class="text-xs text-slate-500 hover:text-rose-400 px-2 py-1 rounded-lg hover:bg-rose-950/50">حذف</button>
                         </div>
                     </div>
-
                     <p class="text-sm text-slate-100 leading-relaxed whitespace-pre-wrap">${escapeHtml(log.text)}</p>
-
                     ${a ? `
                     <div class="bg-slate-950 rounded-xl p-3 text-xs space-y-2 border border-slate-800">
                         <div><strong class="text-slate-300">A (پیش‌زمینه):</strong> <span class="text-slate-400">${escapeHtml(a.a)}</span></div>
@@ -627,9 +755,7 @@
         function deleteLog(id) {
             if (!confirm('این لاگ حذف شود؟')) return;
             logs = logs.filter(l => l.id !== id);
-            saveLogs();
-            renderLogs();
-            renderStats();
+            saveLogs(); renderLogs(); renderStats();
         }
 
         // ==================== ویرایش لاگ و تحلیل ====================
@@ -637,7 +763,8 @@
             const log = logs.find(l => l.id === id);
             if (!log) return;
             document.getElementById('edit-id').value = log.id;
-            document.getElementById('edit-date').value = log.date;
+            document.getElementById('edit-date-iso').value = log.date;
+            document.getElementById('edit-date-jalali-btn').textContent = formatJalali(log.date);
             document.getElementById('edit-time').value = log.time;
             document.getElementById('edit-text').value = log.text;
             document.getElementById('edit-direction').value = log.analysis?.direction || 'neutral';
@@ -648,17 +775,14 @@
             document.getElementById('edit-modal').classList.remove('hidden');
         }
 
-        function closeEditModal() {
-            document.getElementById('edit-modal').classList.add('hidden');
-        }
+        function closeEditModal() { document.getElementById('edit-modal').classList.add('hidden'); }
 
         async function reanalyzeFromModal() {
             if (!settings.apiKey) { alert('ابتدا کلید API را در تنظیمات وارد کنید.'); return; }
             const text = document.getElementById('edit-text').value.trim();
             if (!text) return;
             const btn = document.getElementById('btn-modal-reanalyze');
-            btn.textContent = 'در حال تحلیل...';
-            btn.disabled = true;
+            btn.textContent = 'در حال تحلیل...'; btn.disabled = true;
             try {
                 const a = await analyzeTextWithAI(text);
                 document.getElementById('edit-direction').value = a.direction || 'neutral';
@@ -666,19 +790,15 @@
                 document.getElementById('edit-b').value = a.b || '';
                 document.getElementById('edit-c').value = a.c || '';
                 document.getElementById('edit-insight').value = a.insight || '';
-            } catch (e) {
-                alert('خطا در تحلیل مجدد:\n' + e.message);
-            }
-            btn.textContent = 'تحلیل مجدد با هوش مصنوعی';
-            btn.disabled = false;
+            } catch (e) { alert('خطا در تحلیل مجدد:\n' + e.message); }
+            btn.textContent = 'تحلیل مجدد با هوش مصنوعی'; btn.disabled = false;
         }
 
         function saveEditedLog() {
             const id = document.getElementById('edit-id').value;
             const idx = logs.findIndex(l => l.id === id);
             if (idx === -1) return;
-
-            logs[idx].date = document.getElementById('edit-date').value;
+            logs[idx].date = document.getElementById('edit-date-iso').value;
             logs[idx].time = document.getElementById('edit-time').value;
             logs[idx].text = document.getElementById('edit-text').value.trim();
             logs[idx].analysis = {
@@ -688,14 +808,10 @@
                 c: document.getElementById('edit-c').value.trim(),
                 insight: document.getElementById('edit-insight').value.trim()
             };
-
-            saveLogs();
-            closeEditModal();
-            renderLogs();
-            renderStats();
+            saveLogs(); closeEditModal(); renderLogs(); renderStats();
         }
 
-        // ==================== آمار و الگوها ====================
+        // ==================== آمار، الگوها و مربی ====================
         function renderStats() {
             let toward = 0, away = 0;
             logs.forEach(l => {
@@ -708,36 +824,21 @@
 
         async function generatePatternReport() {
             if (!settings.apiKey) { openSettingsModal(); return; }
-            if (logs.length === 0) {
-                alert('هنوز لاگی ثبت نشده است.');
-                return;
-            }
+            if (logs.length === 0) { alert('هنوز لاگی ثبت نشده است.'); return; }
             const btn = document.getElementById('btn-pattern');
             const out = document.getElementById('pattern-output');
-            btn.disabled = true;
-            btn.textContent = 'در حال تحلیل...';
+            btn.disabled = true; btn.textContent = 'در حال تحلیل...';
             out.textContent = 'در حال بررسی الگوهای پنهان بین تمام لاگ‌ها...';
 
             const logsContext = logs.slice(-50).map(l => `[${formatJalali(l.date)} ${l.time}] (${l.analysis?.direction || 'نامشخص'}): ${l.text}`).join('\n');
-            const systemPrompt = `تو یک تحلیلگر رفتار و مربی خودشناسی بر پایه ABC + ACT هستی.
-لحنت کاملاً رک، دقیق، بدون تعارف و بدون شعارزدگی است.
-هیچ نمره یا امتیاز عددی نده. فقط بر اساس داده‌های واقعی کاربر:
-1. الگوهای تکراری و زنجیره علت و معلول را کشف کن.
-2. نقاط قوت واقعی (حرکت به سمت ارزش‌ها) را بشکاف.
-3. نقاط قابل بهبود و اجتناب‌های رفتاری را صریح نام ببر.
-4. یک یا دو اقدام کوچک و عملی پیشنهاد بده.`;
+            const systemPrompt = `تو یک تحلیلگر رفتار و مربی خودشناسی بر پایه ABC + ACT هستی. لحنت کاملاً رک، دقیق، بدون تعارف و بدون شعارزدگی است. هیچ نمره یا امتیاز عددی نده.`;
 
             try {
-                const res = await callGemini(`این لاگ‌های ثبت‌شده کاربر است:\n${logsContext}\n\nگزارش تحلیلی الگوها را بنویس.`, systemPrompt);
-                out.textContent = res;
-            } catch (e) {
-                out.textContent = 'خطا در تولید گزارش:\n' + e.message;
-            }
-            btn.disabled = false;
-            btn.textContent = 'تولید گزارش';
+                out.textContent = await callGemini(`لاگ‌های کاربر:\n${logsContext}\n\nگزارش تحلیلی الگوها، نقاط قوت، اجتناب‌ها و یک اقدام کوچک عملی را بنویس.`, systemPrompt);
+            } catch (e) { out.textContent = 'خطا در تولید گزارش:\n' + e.message; }
+            btn.disabled = false; btn.textContent = 'تولید گزارش';
         }
 
-        // ==================== مربی هوشمند (چت) ====================
         function renderChat() {
             const container = document.getElementById('chat-messages');
             if (chatHistory.length === 0) {
@@ -749,8 +850,7 @@
                     <div class="max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed whitespace-pre-wrap ${m.role === 'user' ? 'bg-teal-700 text-white' : 'bg-slate-800 text-slate-100 border border-slate-700'}">
                         ${escapeHtml(m.text)}
                     </div>
-                </div>
-            `).join('');
+                </div>`).join('');
             container.scrollTop = container.scrollHeight;
         }
 
@@ -759,87 +859,45 @@
             const input = document.getElementById('chat-input');
             const text = input.value.trim();
             if (!text) return;
-
             const btn = document.getElementById('send-chat-btn');
             input.value = '';
             chatHistory.push({ role: 'user', text });
-            saveChat();
-            renderChat();
-
-            btn.disabled = true;
-            btn.textContent = '...';
+            saveChat(); renderChat();
+            btn.disabled = true; btn.textContent = '...';
 
             const logsContext = logs.slice(-60).map(l => `[${formatJalali(l.date)} ${l.time}] (${l.analysis?.direction || 'نامشخص'}): ${l.text}`).join('\n');
             const historyContext = chatHistory.slice(-8).map(m => `${m.role === 'user' ? 'کاربر' : 'مربی'}: ${m.text}`).join('\n');
-
-            const systemPrompt = `تو یک مربی خودشناسی و تحلیلگر رفتار مسلط به مدل ABC (CBT) و ACT هستی.
-لحن تو همیشه تحلیلگر، رک، دقیق، بدون تعارف و بدون شعارهای انگیزشی سطحی است.
-هیچ نمره عددی نده و از برچسب‌های «آگاهانه/تکانشی» استفاده نکن.
-پاسخ را مستقیم با استناد به لاگ‌های واقعی کاربر بنویس.`;
-
-            const prompt = `لاگ‌های کاربر:\n${logsContext || 'هنوز لاگی ثبت نشده'}\n\nتاریخچه گفتگو:\n${historyContext}\n\nپاسخ عمیق، رک و تحلیلی به آخرین پیام کاربر بده.`;
+            const systemPrompt = `تو یک مربی خودشناسی و تحلیلگر رفتار مسلط به ABC (CBT) و ACT هستی. لحن تو همیشه تحلیلگر، رک، دقیق، بدون تعارف و بدون شعارهای انگیزشی سطحی است. هیچ نمره عددی نده.`;
 
             try {
-                const reply = await callGemini(prompt, systemPrompt);
+                const reply = await callGemini(`لاگ‌های کاربر:\n${logsContext || 'هنوز لاگی ثبت نشده'}\n\nگفتگو:\n${historyContext}\n\nپاسخ عمیق، رک و تحلیلی بده.`, systemPrompt);
                 chatHistory.push({ role: 'model', text: reply });
-            } catch (e) {
-                chatHistory.push({ role: 'model', text: 'خطا در اتصال به هوش مصنوعی:\n' + e.message });
-            }
+            } catch (e) { chatHistory.push({ role: 'model', text: 'خطا در اتصال به هوش مصنوعی:\n' + e.message }); }
 
-            saveChat();
-            renderChat();
-            btn.disabled = false;
-            btn.textContent = 'ارسال';
+            saveChat(); renderChat();
+            btn.disabled = false; btn.textContent = 'ارسال';
         }
 
         function clearChat() {
             if (!confirm('تاریخچه گفتگو پاک شود؟')) return;
-            chatHistory = [];
-            saveChat();
-            renderChat();
+            chatHistory = []; saveChat(); renderChat();
         }
 
-        // ==================== تنظیمات، تست اتصال و بکاپ ====================
+        // ==================== تنظیمات و بکاپ ====================
         function openSettingsModal() {
             document.getElementById('api-key-input').value = settings.apiKey || '';
-            document.getElementById('model-select').value = settings.model || 'gemini-2.0-flash';
+            const select = document.getElementById('model-select');
+            if (settings.model && ![...select.options].some(o => o.value === settings.model)) {
+                const opt = document.createElement('option');
+                opt.value = settings.model; opt.textContent = settings.model;
+                select.appendChild(opt);
+            }
+            select.value = settings.model || 'gemini-2.0-flash';
             document.getElementById('api-test-result').classList.add('hidden');
             document.getElementById('settings-modal').classList.remove('hidden');
         }
 
-        function closeSettingsModal() {
-            document.getElementById('settings-modal').classList.add('hidden');
-        }
-
-        async function testConnection() {
-            const key = document.getElementById('api-key-input').value.trim();
-            const model = document.getElementById('model-select').value;
-            const resBox = document.getElementById('api-test-result');
-            const btn = document.getElementById('btn-test-api');
-
-            if (!key) {
-                resBox.className = 'text-xs p-2.5 rounded-xl border bg-rose-950/60 border-rose-700 text-rose-200';
-                resBox.textContent = 'لطفاً ابتدا کلید API را وارد کنید.';
-                resBox.classList.remove('hidden');
-                return;
-            }
-
-            btn.disabled = true;
-            btn.textContent = 'در حال تست...';
-            resBox.classList.add('hidden');
-
-            try {
-                await callGemini('فقط بگو: متصل شد', '', key, model);
-                resBox.className = 'text-xs p-2.5 rounded-xl border bg-emerald-950/60 border-emerald-700 text-emerald-200';
-                resBox.textContent = 'اتصال موفقیت‌آمیز بود! می‌توانید تنظیمات را ذخیره کنید.';
-            } catch (e) {
-                resBox.className = 'text-xs p-2.5 rounded-xl border bg-rose-950/60 border-rose-700 text-rose-200';
-                resBox.textContent = 'خطا در اتصال: ' + e.message;
-            }
-            resBox.classList.remove('hidden');
-            btn.disabled = false;
-            btn.textContent = 'تست اتصال';
-        }
+        function closeSettingsModal() { document.getElementById('settings-modal').classList.add('hidden'); }
 
         function saveSettings() {
             settings.apiKey = document.getElementById('api-key-input').value.trim();
@@ -854,9 +912,7 @@
             const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
-            a.href = url;
-            a.download = `ayeneh-backup-${getTodayStr()}.json`;
-            a.click();
+            a.href = url; a.download = `ayeneh-backup-${getTodayStr()}.json`; a.click();
             URL.revokeObjectURL(url);
         }
 
@@ -868,18 +924,10 @@
                 try {
                     const data = JSON.parse(e.target.result);
                     if (Array.isArray(data.logs)) {
-                        logs = data.logs;
-                        saveLogs();
-                        renderLogs();
-                        renderStats();
-                        alert('بکاپ با موفقیت بازیابی شد.');
-                        closeSettingsModal();
-                    } else {
-                        alert('فرمت فایل بکاپ نامعتبر است.');
-                    }
-                } catch (err) {
-                    alert('خطا در خواندن فایل: ' + err.message);
-                }
+                        logs = data.logs; saveLogs(); renderLogs(); renderStats();
+                        alert('بکاپ با موفقیت بازیابی شد.'); closeSettingsModal();
+                    } else alert('فرمت فایل بکاپ نامعتبر است.');
+                } catch (err) { alert('خطا در خواندن فایل: ' + err.message); }
             };
             reader.readAsText(file);
         }
