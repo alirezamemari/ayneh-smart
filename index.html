@@ -187,7 +187,7 @@
             <div>
                 <label class="block text-xs font-bold text-slate-300 mb-1.5">کلید Google Gemini API</label>
                 <input type="password" id="api-key-input" dir="ltr" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-teal-500" placeholder="AIzaSy... یا AQ...">
-                <p class="text-[11px] text-slate-500 mt-1">کلید را بدون فاصله اضافی از aistudio.google.com کپی کنید.</p>
+                <p class="text-[11px] text-slate-500 mt-1">متصل از طریق واسط اختصاصی Cloudflare Worker (بدون نیاز به فیلترشکن).</p>
             </div>
 
             <div>
@@ -288,6 +288,9 @@
     </div>
 
     <script>
+        // آدرس واسط کلادفلر اختصاصی شما
+        const API_BASE_URL = 'https://purple-sunset-6d38.ali69reza12.workers.dev';
+
         // ==================== تبدیل دقیق تاریخ میلادی <-> شمسی ====================
         const JALALI_MONTHS = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
 
@@ -544,7 +547,7 @@
             document.getElementById('mic-status').classList.add('hidden');
         }
 
-        // ==================== فراخوانی Gemini API با پشتیبانی از v1beta و v1 ====================
+        // ==================== فراخوانی Gemini API از طریق Cloudflare Worker ====================
         async function callGemini(prompt, systemInstruction = '', apiKeyOverride = null, modelOverride = null) {
             const key = (apiKeyOverride !== null ? apiKeyOverride : settings.apiKey).trim();
             const model = (modelOverride || settings.model || 'gemini-2.5-flash').replace(/^models\//, '');
@@ -557,7 +560,7 @@
             let lastError = '';
 
             for (const ver of versions) {
-                const url = `https://generativelanguage.googleapis.com/${ver}/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
+                const url = `${API_BASE_URL}/${ver}/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
                 const res = await fetch(url, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -609,7 +612,7 @@
             return parsed;
         }
 
-        // ==================== تست مستقیم مدل‌ها (بدون وابستگی به ListModels) ====================
+        // ==================== تست مستقیم مدل‌ها ====================
         async function testAndDiscoverModels() {
             const key = document.getElementById('api-key-input').value.trim();
             const resBox = document.getElementById('api-test-result');
