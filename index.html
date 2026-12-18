@@ -186,22 +186,26 @@
 
             <div>
                 <label class="block text-xs font-bold text-slate-300 mb-1.5">کلید Google Gemini API</label>
-                <input type="password" id="api-key-input" dir="ltr" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-teal-500" placeholder="AIzaSy... یا AQ...">
+                <input type="password" id="api-key-input" dir="ltr" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-teal-500" placeholder="AQ... یا AIzaSy...">
                 <p class="text-[11px] text-slate-500 mt-1">متصل از طریق واسط اختصاصی Cloudflare Worker (بدون نیاز به فیلترشکن).</p>
             </div>
 
             <div>
                 <label class="block text-xs font-bold text-slate-300 mb-1.5">مدل هوش مصنوعی فعال</label>
                 <select id="model-select" dir="ltr" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-teal-500">
+                    <option value="gemini-4-hydrogen">gemini-4-hydrogen (پیشنهادی)</option>
+                    <option value="gemini-4-neon">gemini-4-neon</option>
+                    <option value="gemini-4-argon">gemini-4-argon</option>
+                    <option value="gemini-4-carbon">gemini-4-carbon</option>
+                    <option value="gemini-3.8-flash">gemini-3.8-flash</option>
                     <option value="gemini-2.5-flash">gemini-2.5-flash</option>
-                    <option value="gemini-2.0-flash">gemini-2.0-flash</option>
-                    <option value="gemini-1.5-flash">gemini-1.5-flash</option>
-                    <option value="gemini-1.5-pro">gemini-1.5-pro</option>
+                    <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+                    <option value="gemini-flash-latest">gemini-flash-latest</option>
                 </select>
             </div>
 
             <div class="flex gap-2">
-                <button onclick="testAndDiscoverModels()" id="btn-test-api" class="flex-1 bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 py-2.5 rounded-xl text-xs font-bold transition">تست اتصال و کشف مدل‌ها</button>
+                <button onclick="testAndDiscoverModels()" id="btn-test-api" class="flex-1 bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 py-2.5 rounded-xl text-xs font-bold transition">تست اتصال</button>
                 <button onclick="saveSettings()" class="flex-1 bg-teal-600 hover:bg-teal-500 text-white py-2.5 rounded-xl text-xs font-bold transition">ذخیره تنظیمات</button>
             </div>
             <div id="api-test-result" class="hidden text-xs p-3 rounded-xl border leading-relaxed whitespace-pre-wrap break-words"></div>
@@ -422,11 +426,11 @@
 
         // ==================== مدیریت داده‌ها ====================
         const STORAGE_LOGS = 'ayeneh_abc_act_logs_v1';
-        const STORAGE_SETTINGS = 'ayeneh_settings_v2';
+        const STORAGE_SETTINGS = 'ayeneh_settings_v3';
         const STORAGE_CHAT = 'ayeneh_chat_v1';
 
         let logs = JSON.parse(localStorage.getItem(STORAGE_LOGS) || '[]');
-        let settings = JSON.parse(localStorage.getItem(STORAGE_SETTINGS) || '{"apiKey":"","model":"gemini-2.5-flash"}');
+        let settings = JSON.parse(localStorage.getItem(STORAGE_SETTINGS) || '{"apiKey":"","model":"gemini-4-hydrogen"}');
         let chatHistory = JSON.parse(localStorage.getItem(STORAGE_CHAT) || '[]');
 
         function saveLogs() { localStorage.setItem(STORAGE_LOGS, JSON.stringify(logs)); }
@@ -550,7 +554,7 @@
         // ==================== فراخوانی Gemini API از طریق Cloudflare Worker ====================
         async function callGemini(prompt, systemInstruction = '', apiKeyOverride = null, modelOverride = null) {
             const key = (apiKeyOverride !== null ? apiKeyOverride : settings.apiKey).trim();
-            const model = (modelOverride || settings.model || 'gemini-2.5-flash').replace(/^models\//, '');
+            const model = (modelOverride || settings.model || 'gemini-4-hydrogen').replace(/^models\//, '');
             if (!key) throw new Error('کلید API وارد نشده است.');
 
             const body = { contents: [{ role: 'user', parts: [{ text: prompt }] }] };
@@ -612,12 +616,13 @@
             return parsed;
         }
 
-        // ==================== تست مستقیم مدل‌ها ====================
+        // ==================== تست اتصال مستقیم با مدل‌های واقعی کلید ====================
         async function testAndDiscoverModels() {
             const key = document.getElementById('api-key-input').value.trim();
             const resBox = document.getElementById('api-test-result');
             const btn = document.getElementById('btn-test-api');
             const select = document.getElementById('model-select');
+            const selectedModel = select.value;
 
             if (!key) {
                 resBox.className = 'text-xs p-3 rounded-xl border bg-rose-950/60 border-rose-700 text-rose-200';
@@ -630,7 +635,8 @@
             btn.textContent = 'در حال تست...';
             resBox.classList.add('hidden');
 
-            const candidateModels = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash', 'gemini-1.5-pro'];
+            const candidateModels = [selectedModel, 'gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-2.5-flash', 'gemini-flash-latest']
+                .filter((v, i, a) => a.indexOf(v) === i);
             let lastErr = '';
 
             for (const m of candidateModels) {
@@ -645,7 +651,7 @@
                     resBox.textContent = `اتصال موفق با مدل ${m}! تنظیمات ذخیره شد.`;
                     resBox.classList.remove('hidden');
                     btn.disabled = false;
-                    btn.textContent = 'تست اتصال و کشف مدل‌ها';
+                    btn.textContent = 'تست اتصال';
                     return;
                 } catch (e) {
                     lastErr = `${m}: ${e.message}`;
@@ -656,7 +662,7 @@
             resBox.textContent = `خطای اتصال:\n${lastErr}`;
             resBox.classList.remove('hidden');
             btn.disabled = false;
-            btn.textContent = 'تست اتصال و کشف مدل‌ها';
+            btn.textContent = 'تست اتصال';
         }
 
         // ==================== ثبت و نمایش لاگ‌ها ====================
@@ -889,7 +895,7 @@
                 opt.value = settings.model; opt.textContent = settings.model;
                 select.appendChild(opt);
             }
-            select.value = settings.model || 'gemini-2.5-flash';
+            select.value = settings.model || 'gemini-4-hydrogen';
             document.getElementById('api-test-result').classList.add('hidden');
             document.getElementById('settings-modal').classList.remove('hidden');
         }
