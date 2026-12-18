@@ -83,8 +83,14 @@
 
             <!-- باکس ثبت لاگ جدید -->
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 mb-5 shadow-lg shadow-black/20">
-                <label class="block text-xs font-semibold text-slate-300 mb-2">ثبت واقعه یا رفتار جدید برای این تاریخ:</label>
-                <textarea id="log-input" rows="4" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-teal-500 resize-none leading-relaxed" placeholder="بنویسید یا دکمه ضبط صوتی را بزنید..."></textarea>
+                <div class="flex items-center justify-between mb-2">
+                    <label class="block text-xs font-semibold text-slate-300">ثبت واقعه یا گزارش روز (یک یا چند رفتار):</label>
+                    <label class="flex items-center gap-1.5 text-[11px] text-teal-400 cursor-pointer">
+                        <input type="checkbox" id="auto-split-checkbox" class="rounded bg-slate-800 border-slate-700 text-teal-500 focus:ring-0">
+                        <span>تفکیک خودکار چند رفتار</span>
+                    </label>
+                </div>
+                <textarea id="log-input" rows="4" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-teal-500 resize-none leading-relaxed" placeholder="می‌توانید یک رفتار کوتاه بنویسید یا کل وقایع امروز را در یک متن بلند (مثلاً ۲۰-۳۰ خط) وارد کنید..."></textarea>
                 
                 <div class="flex items-center justify-between mt-3 gap-2">
                     <button id="mic-btn" onclick="toggleRecording()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-sm font-medium transition">
@@ -99,6 +105,17 @@
                     </button>
                 </div>
                 <p id="mic-status" class="text-[11px] text-rose-400 mt-2 hidden"></p>
+            </div>
+
+            <!-- باکس تحلیل جامع روز با توجه به گذشته -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 mb-5">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <h2 class="text-xs font-bold text-teal-400">تحلیل جامع امروز (با توجه به گذشته)</h2>
+                    <button onclick="generateDailySynthesis()" id="btn-daily-synthesis" class="bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] px-3 py-1.5 rounded-lg font-bold transition shrink-0">تولید تحلیل جامع</button>
+                </div>
+                <div id="daily-synthesis-output" class="text-xs text-slate-300 leading-relaxed whitespace-pre-wrap bg-slate-950 rounded-xl p-3 border border-slate-800">
+                    هنوز تحلیل جامعی برای این تاریخ ثبت نشده است. با زدن دکمه بالا، هوش مصنوعی تمام رفتارهای امروز را در کنار هم و با مقایسه با الگوهای روزهای گذشته تحلیل می‌کند.
+                </div>
             </div>
 
             <!-- لیست لاگ‌های تاریخ انتخاب‌شده -->
@@ -416,6 +433,7 @@
                 currentDateStr = iso;
                 updateDateDisplay();
                 renderLogs();
+                renderDailySynthesis();
             }
             closeJalaliPicker();
         }
@@ -428,13 +446,16 @@
         const STORAGE_LOGS = 'ayeneh_abc_act_logs_v1';
         const STORAGE_SETTINGS = 'ayeneh_settings_v3';
         const STORAGE_CHAT = 'ayeneh_chat_v1';
+        const STORAGE_SYNTHESIS = 'ayeneh_daily_synthesis_v1';
 
         let logs = JSON.parse(localStorage.getItem(STORAGE_LOGS) || '[]');
         let settings = JSON.parse(localStorage.getItem(STORAGE_SETTINGS) || '{"apiKey":"","model":"gemini-4-hydrogen"}');
         let chatHistory = JSON.parse(localStorage.getItem(STORAGE_CHAT) || '[]');
+        let dailySyntheses = JSON.parse(localStorage.getItem(STORAGE_SYNTHESIS) || '{}');
 
         function saveLogs() { localStorage.setItem(STORAGE_LOGS, JSON.stringify(logs)); }
         function saveChat() { localStorage.setItem(STORAGE_CHAT, JSON.stringify(chatHistory)); }
+        function saveSyntheses() { localStorage.setItem(STORAGE_SYNTHESIS, JSON.stringify(dailySyntheses)); }
 
         function getTodayStr() {
             const d = new Date();
@@ -452,6 +473,7 @@
             currentDateStr = getTodayStr();
             updateDateDisplay();
             renderLogs();
+            renderDailySynthesis();
         }
 
         function getCurrentTimeStr() {
@@ -462,6 +484,7 @@
             updateDateDisplay();
             checkApiWarning();
             renderLogs();
+            renderDailySynthesis();
             renderStats();
             renderChat();
         });
@@ -586,11 +609,19 @@
 
         function extractJsonSafe(rawText) {
             let cleaned = rawText.trim().replace(/^```json\s*/i, '').replace(/^```\s*/, '').replace(/\s*```$/, '');
-            const start = cleaned.indexOf('{');
-            const end = cleaned.lastIndexOf('}');
-            if (start !== -1 && end !== -1) cleaned = cleaned.slice(start, end + 1);
+            const firstBracket = cleaned.indexOf('[');
+            const firstBrace = cleaned.indexOf('{');
+            if (firstBracket !== -1 && (firstBrace === -1 || firstBracket < firstBrace)) {
+                const lastBracket = cleaned.lastIndexOf(']');
+                if (lastBracket !== -1) cleaned = cleaned.slice(firstBracket, lastBracket + 1);
+            } else if (firstBrace !== -1) {
+                const lastBrace = cleaned.lastIndexOf('}');
+                if (lastBrace !== -1) cleaned = cleaned.slice(firstBrace, lastBrace + 1);
+            }
             return JSON.parse(cleaned);
         }
+
+        function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 
         async function analyzeTextWithAI(text) {
             const systemPrompt = `تو یک روانشناس رفتاری مسلط به مدل ABC (CBT) و رویکرد ACT هستی.
@@ -616,7 +647,107 @@
             return parsed;
         }
 
-        // ==================== تست اتصال مستقیم با مدل‌های واقعی کلید ====================
+        // ==================== تفکیک هوشمند چند رفتار از یک متن بلند ====================
+        async function splitAndAnalyzeMultiLog(fullText) {
+            const systemPrompt = `تو یک روانشناس رفتاری مسلط به مدل ABC (CBT) و رویکرد ACT هستی.
+کاربر یک متن بلند شامل یک یا چند واقعه/رفتار روزانه خود را نوشته است.
+وظیفه تو:
+1. رفتارها و موقعیت‌های مجزای داخل متن را شناسایی و تفکیک کن.
+2. برای هر رفتار، یک تحلیل دقیق، رک و علمی بر پایه ABC + ACT بنویس.
+3. هیچ نمره یا امتیاز عددی تولید نکن.
+4. خروجی را فقط به صورت یک آرایه JSON معتبر برگردان:
+[
+  {
+    "text": "خلاصه دقیق این رفتار یا واقعه از متن کاربر",
+    "a": "پیش‌زمینه و محرک دقیق",
+    "b": "رفتار و واکنش انجام‌شده",
+    "c": "پیامد واقعی",
+    "direction": "toward یا away یا neutral",
+    "insight": "تحلیل رک و دقیق از نقطه قوت یا قابل بهبود"
+  }
+]`;
+            const raw = await callGemini(`متن روزانه کاربر:\n"${fullText}"`, systemPrompt);
+            const arr = extractJsonSafe(raw);
+            if (!Array.isArray(arr) || arr.length === 0) throw new Error('ساختار تفکیک‌شده نامعتبر است.');
+            return arr.map(item => {
+                const d = String(item.direction || '').toLowerCase();
+                const dir = d.includes('toward') ? 'toward' : (d.includes('away') ? 'away' : 'neutral');
+                return {
+                    text: item.text || fullText,
+                    analysis: {
+                        a: item.a || '',
+                        b: item.b || '',
+                        c: item.c || '',
+                        direction: dir,
+                        insight: item.insight || ''
+                    }
+                };
+            });
+        }
+
+        // ==================== تحلیل جامع روز با توجه به گذشته ====================
+        function renderDailySynthesis() {
+            const out = document.getElementById('daily-synthesis-output');
+            const text = dailySyntheses[currentDateStr];
+            if (text) {
+                out.textContent = text;
+                out.classList.remove('text-slate-400');
+                out.classList.add('text-slate-200');
+            } else {
+                out.textContent = 'هنوز تحلیل جامعی برای این تاریخ ثبت نشده است. با زدن دکمه بالا، هوش مصنوعی تمام رفتارهای امروز را در کنار هم و با مقایسه با الگوهای روزهای گذشته تحلیل می‌کند.';
+                out.classList.add('text-slate-400');
+                out.classList.remove('text-slate-200');
+            }
+        }
+
+        async function generateDailySynthesis() {
+            if (!settings.apiKey) { openSettingsModal(); return; }
+            const todayLogs = logs.filter(l => l.date === currentDateStr);
+            if (todayLogs.length === 0) {
+                alert('ابتدا حداقل یک لاگ برای این تاریخ ثبت کنید.');
+                return;
+            }
+
+            const btn = document.getElementById('btn-daily-synthesis');
+            const out = document.getElementById('daily-synthesis-output');
+            btn.disabled = true;
+            btn.textContent = 'در حال تحلیل...';
+            out.textContent = 'در حال بررسی ارتباط بین رفتارهای امروز و مقایسه با گذشته...';
+
+            const pastLogs = logs
+                .filter(l => l.date < currentDateStr)
+                .sort((a, b) => (a.date < b.date ? 1 : -1))
+                .slice(0, 20)
+                .map(l => `[${formatJalali(l.date)}] (${l.analysis?.direction || 'نامشخص'}): ${l.text}${l.analysis?.insight ? ' -> تحلیل قبلی: ' + l.analysis.insight : ''}`)
+                .join('\n');
+
+            const todayText = todayLogs
+                .sort((a, b) => (a.time > b.time ? 1 : -1))
+                .map(l => `[${l.time}] (${l.analysis?.direction || 'نامشخص'}): ${l.text}`)
+                .join('\n');
+
+            const systemPrompt = `تو یک روانشناس رفتاری و تحلیلگر ارشد مسلط به ABC (CBT) و ACT هستی.
+لحنت کاملاً رک، تحلیلی، دقیق، بدون تعارف و بدون هیچ‌گونه شعار انگیزشی است. هیچ نمره عددی نده.
+وظیفه تو:
+1. ارتباط و زنجیره علت و معلول بین رفتارهای امروز کاربر را نشان بده (چطور یک رفتار روی رفتار بعدی اثر گذاشته).
+2. اگر کاربر الگویی مشابه روزهای گذشته داشته (چه مثبت و چه اجتنابی)، صریح به آن اشاره کن و مقایسه کن.
+3. در پایان، یک جمع‌بندی شفاف از نقطه قوت اصلی امروز و یک نکته قابل توجه برای فردا بنویس.`;
+
+            const prompt = `لاگ‌ها و تحلیل‌های روزهای گذشته:\n${pastLogs || 'هنوز سابقه‌ای از روزهای قبل ثبت نشده'}\n\nتمام لاگ‌های امروز (${formatJalali(currentDateStr)}):\n${todayText}\n\nتحلیل جامع و پیوسته امروز را بنویس.`;
+
+            try {
+                const res = await callGemini(prompt, systemPrompt);
+                dailySyntheses[currentDateStr] = res;
+                saveSyntheses();
+                renderDailySynthesis();
+            } catch (e) {
+                out.textContent = 'خطا در تولید تحلیل جامع:\n' + e.message;
+            }
+            btn.disabled = false;
+            btn.textContent = 'تولید تحلیل جامع';
+        }
+
+        // ==================== تست اتصال مستقیم ====================
         async function testAndDiscoverModels() {
             const key = document.getElementById('api-key-input').value.trim();
             const resBox = document.getElementById('api-test-result');
@@ -672,22 +803,43 @@
             const text = input.value.trim();
             if (!text) return;
 
+            const autoSplit = document.getElementById('auto-split-checkbox').checked;
             const btn = document.getElementById('submit-log-btn');
             const originalText = btn.innerHTML;
             btn.disabled = true;
-            btn.innerHTML = '<span>در حال ثبت و تحلیل...</span>';
+            btn.innerHTML = autoSplit ? '<span>در حال تفکیک و تحلیل...</span>' : '<span>در حال ثبت و تحلیل...</span>';
 
-            const newLog = { id: Date.now().toString(), date: currentDateStr, time: getCurrentTimeStr(), text, analysis: null };
+            const baseTime = getCurrentTimeStr();
+            const nowTs = Date.now();
 
-            if (settings.apiKey) {
+            if (autoSplit && settings.apiKey) {
                 try {
-                    newLog.analysis = await analyzeTextWithAI(text);
+                    const items = await splitAndAnalyzeMultiLog(text);
+                    items.forEach((it, idx) => {
+                        logs.push({
+                            id: String(nowTs + idx),
+                            date: currentDateStr,
+                            time: baseTime,
+                            text: it.text,
+                            analysis: it.analysis
+                        });
+                    });
                 } catch (err) {
-                    alert('خطا در تحلیل هوش مصنوعی:\n' + err.message);
+                    alert('خطا در تفکیک هوشمند؛ متن به صورت یک لاگ واحد ذخیره می‌شود:\n' + err.message);
+                    logs.push({ id: String(nowTs), date: currentDateStr, time: baseTime, text, analysis: null });
                 }
+            } else {
+                const newLog = { id: String(nowTs), date: currentDateStr, time: baseTime, text, analysis: null };
+                if (settings.apiKey) {
+                    try {
+                        newLog.analysis = await analyzeTextWithAI(text);
+                    } catch (err) {
+                        alert('خطا در تحلیل هوش مصنوعی:\n' + err.message);
+                    }
+                }
+                logs.push(newLog);
             }
 
-            logs.push(newLog);
             saveLogs();
             input.value = '';
             renderLogs();
@@ -701,13 +853,23 @@
             const targets = logs.filter(l => l.date === currentDateStr && !l.analysis);
             if (!targets.length) return;
             const btn = document.getElementById('btn-reanalyze-day');
-            btn.textContent = 'در حال تحلیل...'; btn.disabled = true;
+            btn.disabled = true;
             let failed = 0, lastErr = '';
-            for (const log of targets) {
-                try { log.analysis = await analyzeTextWithAI(log.text); } catch (e) { failed++; lastErr = e.message; }
+            for (let i = 0; i < targets.length; i++) {
+                btn.textContent = `در حال تحلیل (${i + 1}/${targets.length})...`;
+                try {
+                    targets[i].analysis = await analyzeTextWithAI(targets[i].text);
+                    saveLogs();
+                    renderLogs();
+                    renderStats();
+                } catch (e) {
+                    failed++;
+                    lastErr = e.message;
+                }
+                if (i < targets.length - 1) await sleep(1500);
             }
-            saveLogs(); renderLogs(); renderStats();
-            btn.disabled = false; btn.textContent = 'تحلیل موارد تحلیل‌نشده';
+            btn.disabled = false;
+            btn.textContent = 'تحلیل موارد تحلیل‌نشده';
             if (failed > 0) alert(`${failed} مورد تحلیل نشد:\n${lastErr}`);
         }
 
@@ -911,7 +1073,7 @@
         }
 
         function exportData() {
-            const payload = { logs, exportedAt: new Date().toISOString() };
+            const payload = { logs, dailySyntheses, exportedAt: new Date().toISOString() };
             const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -927,8 +1089,17 @@
                 try {
                     const data = JSON.parse(e.target.result);
                     if (Array.isArray(data.logs)) {
-                        logs = data.logs; saveLogs(); renderLogs(); renderStats();
-                        alert('بکاپ با موفقیت بازیابی شد.'); closeSettingsModal();
+                        logs = data.logs;
+                        saveLogs();
+                        if (data.dailySyntheses && typeof data.dailySyntheses === 'object') {
+                            dailySyntheses = data.dailySyntheses;
+                            saveSyntheses();
+                        }
+                        renderLogs();
+                        renderDailySynthesis();
+                        renderStats();
+                        alert('بکاپ با موفقیت بازیابی شد.');
+                        closeSettingsModal();
                     } else alert('فرمت فایل بکاپ نامعتبر است.');
                 } catch (err) { alert('خطا در خواندن فایل: ' + err.message); }
             };
